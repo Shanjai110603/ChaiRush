@@ -1,15 +1,16 @@
 import { balance } from '../config/balance';
-import { passengerKinds, type PassengerType } from '../config/passengers';
+import { passengerKinds } from '../config/passengers';
+import { travellerArrival } from '../config/story';
 import { rulesFor, type TrainRules } from './rules';
 import { newPassenger, pickType, type Passenger } from './passengers';
 import { glassWithTarget, newGlass, pourInto, type Glass } from './pour';
 import { judgePour, nextStreak, payFor, type PourResult } from './scoring';
 
-export type WindowPhase = 'arriving' | 'waiting' | 'empty';
+export type WindowPhase = 'arriving' | 'waiting' | 'empty' | 'monkey';
 
 export interface StallWindow {
   phase: WindowPhase;
-  /** Seconds left in the arriving or empty phase. */
+  /** Seconds left in this phase. Unused while waiting. */
   phaseLeft: number;
   passenger: Passenger;
   glass: Glass;
@@ -27,6 +28,9 @@ export type StallEvent =
   | { type: 'tutorialDone' }
   /** Ravi served a glass. It counts as Good and leaves the streak alone. */
   | { type: 'helped'; column: number; pay: number }
+  | { type: 'monkeyCame'; column: number }
+  | { type: 'shooed'; column: number; reward: number }
+  | { type: 'stole'; column: number; coins: number }
   | { type: 'rushStarted' }
   | { type: 'rushEnded' };
 
@@ -72,7 +76,8 @@ export class Stall {
   /** Seconds until Ravi can serve again. */
   private helperLeft: number;
   private readonly random: () => number;
-  private readonly seen = new Map<PassengerType, number>();
+  private arrivals = 0;
+  private monkeyCame = false;
 
   constructor({ rules = rulesFor(1), tutorial = false, random = Math.random }: StallOptions = {}) {
     this.rules = rules;
@@ -94,9 +99,21 @@ export class Stall {
 
   press(source: string, pressed: number): void {
     const column = this.tutorial ? MIDDLE : pressed;
+    if (this.shoo(column)) return;
     if (!this.windows[column] || this.holds.some((hold) => hold.source === source)) return;
     this.holds.push({ source, column });
     if (this.holds.length === 1) this.sendKettle(column);
+  }
+
+  /** A tap on the monkey sends it off, for a small reward. */
+  private shoo(column: number): boolean {
+    const window = this.windows[column];
+    if (window?.phase !== 'monkey') return false;
+    const { reward } = balance.monkey;
+    this.coins += reward;
+    this.empty(window);
+    this.events.push({ type: 'shooed', column, reward });
+    return true;
   }
 
   release(source: string): void {
@@ -131,8 +148,9 @@ export class Stall {
   }
 
   private arrival(): StallWindow {
-    const type = pickType(this.rules.train, this.seen, this.random);
-    this.seen.set(type, (this.seen.get(type) ?? 0) + 1);
+    this.arrivals += 1;
+    const isTraveller = this.rules.traveller && this.arrivals === travellerArrival;
+    const type = isTraveller ? 'traveller' : pickType(this.rules.train, this.random);
     return {
       phase: 'arriving',
       phaseLeft: balance.window.arriveTime,
@@ -168,11 +186,27 @@ export class Stall {
       if (window.phaseLeft > 0) return;
       if (window.phase === 'arriving') {
         window.phase = 'waiting';
+      } else if (window.phase === 'monkey') {
+        const coins = Math.min(balance.monkey.steals, this.coins);
+        this.coins -= coins;
+        this.empty(window);
+        this.events.push({ type: 'stole', column, coins });
+      } else if (this.monkeyComes()) {
+        window.phase = 'monkey';
+        window.phaseLeft = balance.monkey.stays;
+        this.events.push({ type: 'monkeyCame', column });
       } else {
         this.windows[column] = this.arrival();
         this.events.push({ type: 'arrived', column });
       }
     });
+  }
+
+  private monkeyComes(): boolean {
+    const { fromTrain, chance } = balance.monkey;
+    if (this.monkeyCame || this.rules.train < fromTrain || this.random() >= chance) return false;
+    this.monkeyCame = true;
+    return true;
   }
 
   private wait(window: StallWindow, column: number, step: number): void {
@@ -226,6 +260,8 @@ export class Stall {
     const free = this.windows
       .map((window, column) => ({ window, column }))
       .filter(({ window, column }) => window.phase === 'waiting' && window.glass.level === 0 && !this.isHeld(column))
+      // The Traveller's page is for the player to earn.
+      .filter(({ window }) => window.passenger.type !== 'traveller')
       .sort((a, b) => a.window.passenger.patienceLeft - b.window.passenger.patienceLeft)[0];
     if (!free) return;
     this.helperLeft = helperEvery;
@@ -242,7 +278,7 @@ export class Stall {
   }
 
   private pay(result: PourResult, window: StallWindow): number {
-    return Math.round(payFor(result, window.passenger.type) * this.rules.pay);
+    return Math.round(payFor(result, window.passenger.type, this.rules.tips) * this.rules.pay);
   }
 
   private updateRush(step: number): void {

@@ -38,15 +38,15 @@ describe('buying', () => {
 
 describe('upgrade effects', () => {
   it('changes the rules as designed', () => {
-    const plain = rulesFor(20);
-    const all = rulesFor(20, { spout: 5, masala: 5, benches: 5, friend: 5, helper: 5 });
+    const plain = rulesFor(21);
+    const all = rulesFor(21, { spout: 5, masala: 5, benches: 5, friend: 5, helper: 5 });
     expect(all.perfectZone).toBeCloseTo(plain.perfectZone + 0.04);
     expect(all.perfectZone).toBeLessThan(balance.pour.goodZone);
     expect(all.pay).toBeCloseTo(1.75);
     expect(all.patience).toBeCloseTo(plain.patience * 1.5);
     expect(all.stayTime).toBe(55);
     expect(plain.helperEvery).toBeNull();
-    expect(rulesFor(20, { ...noUpgrades(), helper: 1 }).helperEvery).toBe(16);
+    expect(rulesFor(21, { ...noUpgrades(), helper: 1 }).helperEvery).toBe(16);
     expect(all.helperEvery).toBe(8);
   });
 

@@ -15,7 +15,8 @@
     "lint": "eslint . && npm run typecheck",
     "test": "vitest run",
     "e2e": "playwright test",
-    "simulate": "SHOW_BALANCE=1 vitest run tests/unit/economy.test.ts tests/unit/train.test.ts --silent=false --reporter=verbose"
+    "simulate": "SHOW_BALANCE=1 vitest run tests/unit/economy.test.ts tests/unit/train.test.ts --silent=false --reporter=verbose",
+    "art": "node scripts/make-art.mjs && node scripts/make-share.mjs"
   },
   "dependencies": {
     "phaser": "4.3.0"

@@ -77,14 +77,14 @@ There is no difficulty menu. Every train is slightly harder until train 15, then
 | Station friend | Train stays +2 seconds |
 | Helper Ravi (an adult) | Serves one passenger every 16 seconds, 2 seconds faster per level |
 
-Costs start near 150, 350, 700, 1,300 and 2,200 coins. Tune so the next upgrade takes 2 to 3 trains. The stall itself must visibly grow: cart, then lights, then flowers, then a glowing tea house.
+Costs are 300, 900, 1,900, 3,400 and 5,400 coins, times a small factor per upgrade. A simulated regular player buys one about every two trains. Tune so the next upgrade takes 2 to 3 trains. The stall itself must visibly grow: cart, then lights, then flowers, then a glowing tea house.
 
 ### Story
 Meera reopens her grandfather's tea stall. The pages of his recipe book are missing, because he gave them to travellers he met. Serving a Traveller well returns one of 12 pages, each with a picture and one or two short sentences. Pages are shown after the train, never during play.
 
 **Ending:** he was not hiding the recipe. He gave the pages away so that whoever reopened the stall would have a reason to meet everyone he had loved.
 
-A missed Traveller returns on the next train. Nobody can lose a page.
+Two pages belong to each station (`src/config/story.ts`), so the last is found in Tokyo. A missed Traveller returns on the next train. Nobody can lose a page.
 
 ### Understandable to everyone
 - The first glass teaches the hold with an animated hand. Time is frozen and an overflow simply resets.
@@ -146,6 +146,8 @@ Only use assets that allow commercial use. Prefer CC0. Check the licence on the 
 | Font | Baloo 2 family, Google Fonts, self-hosted | SIL OFL, verify |
 | Passengers, trains, stations, stall | **Original SVG made for this game** | Ours |
 
+**What was used:** only the fonts. Interface art, sounds and music were made for the game instead, so everything matches and no licence can go wrong.
+
 **Why the main art is original:** free packs will not match each other or this setting, and mixed packs make a game look cheap. Use one light direction, one outline rule and one palette per station.
 
 **Never use:** NonCommercial or NoDerivatives licences, unclear licences, ripped game or film assets, film songs, or real railway logos.
@@ -171,24 +173,26 @@ One station, grey-box art, three windows, one glass type.
 - [x] First-glass tutorial
 
 ### Phase 3: progression
-- [ ] Coins, five upgrades, shop, visible stall growth
-- [ ] Saving, with migration tests
-- [ ] A script that simulates 60 trains at three skill levels, to balance costs
+- [x] Coins, five upgrades, shop, visible stall growth
+- [x] Saving, with migration tests
+- [x] A script that simulates 60 trains at three skill levels, to balance costs
 
 ### Phase 4: art and sound
-- [ ] Final characters, kettle, glasses, train, Nilavur and Jaipur
-- [ ] Music and ambience, mute, `CREDITS.md` complete
+- [x] Final characters, kettle, glasses, train, Nilavur and Jaipur
+- [x] Music and ambience, mute, `CREDITS.md` complete
 
 ### Phase 5: content
-- [ ] Remaining four stations and drinks, special trains, monkey
-- [ ] 12 recipe pages, book screen, ending, daily visitor
+- [x] Remaining four stations and drinks, special trains, monkey
+- [x] 12 recipe pages, book screen, ending, daily visitor
 
 ### Phase 6: web release
-- [ ] English, Tamil, Hindi
-- [ ] Portrait phone, landscape and desktop layouts, pause when the tab is hidden
-- [ ] Title, description, share image, icons
-- [ ] Analytics events listed below, and a line in the site's privacy policy
-- [ ] Playwright test: load, finish a train, buy an upgrade, reload, progress is kept
+- [x] English, Tamil, Hindi
+- [ ] Fluent speakers review the Tamil and Hindi
+- [x] Portrait phone, landscape and desktop layouts, pause when the tab is hidden
+- [x] Title, description, share image, icons
+- [x] Analytics events listed below, and a drafted privacy line (`docs/RELEASE.md`)
+- [ ] The site's own Google tag added, and the line put in the live policy
+- [x] Playwright test: load, finish a train, buy an upgrade, reload, progress is kept
 - [ ] Copy `dist/` into the website at `/games/chai-rush/` and add its card to the games page
 
 For a React site this usually means `public/games/chai-rush/`. Confirm the host serves that folder instead of sending it to the app's router.

@@ -50,6 +50,15 @@ export const balance = {
     /** Points per served glass. The totals needed are in difficulty.ts. Pay is left out, so later upgrades do not make stars easier. */
     points: { perfect: 3, good: 2, over: 1 },
   },
+  monkey: {
+    fromTrain: 3,
+    /** Chance that an empty window gets the monkey. Once per train at most. */
+    chance: 0.12,
+    /** Seconds before it grabs some coins and goes. */
+    stays: 3.5,
+    reward: 15,
+    steals: 10,
+  },
   tutorial: {
     target: 0.7,
   },

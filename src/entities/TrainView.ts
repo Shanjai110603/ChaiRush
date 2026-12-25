@@ -1,72 +1,52 @@
 import Phaser from 'phaser';
 import { colours } from '../config/look';
+import type { StationId } from '../config/stations';
 import type { StallWindow } from '../core/stall';
 import type { Layout } from '../scenes/layout';
-import { bake } from './bake';
 import { PassengerView } from './Passenger';
 
-const OVERHANG = 60;
+const BAR_WIDTH = 164;
 
 /** The carriage with its windows, passengers and patience bars. Moves as one piece. */
 export class TrainView extends Phaser.GameObjects.Container {
   readonly passengers: PassengerView[];
   private readonly back: Phaser.GameObjects.Image;
   private readonly front: Phaser.GameObjects.Image;
+  private readonly garland: Phaser.GameObjects.Image;
   private readonly bars: Phaser.GameObjects.Graphics;
 
-  constructor(scene: Phaser.Scene, count: number) {
+  constructor(scene: Phaser.Scene, count: number, station: StationId, wedding: boolean) {
     super(scene);
-    this.back = scene.add.image(0, 0, '__DEFAULT');
+    this.back = scene.add.image(0, 0, `train-${station}-back`).setOrigin(0.5, 0);
     this.passengers = Array.from({ length: count }, () => new PassengerView(scene));
     // In front of the passengers, so they sit inside the train.
-    this.front = scene.add.image(0, 0, '__DEFAULT');
+    this.front = scene.add.image(0, 0, `train-${station}-front`).setOrigin(0.5, 0).setScale(1 / 1.5);
+    this.garland = scene.add.image(0, 0, 'wedding-garland').setOrigin(0.5, 0).setScale(1 / 1.5).setVisible(wedding);
     this.bars = scene.add.graphics();
-    this.add([this.back, ...this.passengers, this.front, this.bars]);
+    this.add([this.back, ...this.passengers, this.front, this.garland, this.bars]);
     scene.add.existing(this);
   }
 
-  drawCarriage(layout: Layout): void {
-    const { width, windowTop, windowHeight, windowWidth, columnX } = layout;
-    const length = width + OVERHANG * 2;
-    const roof = windowTop - 56;
-    // Inside the textures, x starts at the end of the carriage and y at the roof.
-    const lefts = this.passengers.map((_, column) => columnX(column) - windowWidth / 2 + OVERHANG);
-    bake(this.back, 'train-back', length, windowHeight + 126, (g) => {
-      g.fillStyle(colours.trainTrim).fillRoundedRect(0, 0, length, 40, 18);
-      g.fillStyle(colours.train).fillRect(0, 16, length, windowHeight + 110);
-      g.fillStyle(colours.windowBack);
-      for (const left of lefts) g.fillRoundedRect(left, 56, windowWidth, windowHeight, 22);
-    });
-    this.back.setPosition(-OVERHANG, roof);
-
-    const sill = 56 + windowHeight;
-    bake(this.front, 'train-front', length, sill + 100, (g) => {
-      g.fillStyle(colours.train).fillRect(0, sill, length, 70);
-      g.fillStyle(colours.ink);
-      for (let x = 0; x <= width; x += width / 6) g.fillCircle(x + OVERHANG, sill + 78, 22);
-      g.fillStyle(colours.trainTrim).fillRect(0, sill + 58, length, 14);
-      for (const left of lefts) {
-        g.lineStyle(8, colours.trainTrim).strokeRoundedRect(left, 56, windowWidth, windowHeight, 22);
-        g.fillStyle(colours.kettle).fillRoundedRect(left - 8, sill - 8, windowWidth + 16, 18, 6);
-      }
-    });
-    this.front.setPosition(-OVERHANG, roof);
+  layOut({ width, trainTop }: Layout): void {
+    // The pictures start a little above and beside the carriage, to leave room for outlines.
+    this.back.setPosition(width / 2, trainTop - 6);
+    this.front.setPosition(width / 2, trainTop + 34);
+    this.garland.setPosition(width / 2, trainTop + 4);
   }
 
   /** Shows how long each passenger will wait: a shrinking bar, and their face. */
-  updatePatience(windows: readonly StallWindow[], layout: Layout, frozen: boolean, time: number): void {
+  updatePatience(windows: readonly StallWindow[], layout: Layout, frozen: boolean, time: number, calm: boolean): void {
     const g = this.bars.clear();
-    const width = layout.windowWidth - 40;
-    const y = layout.windowTop + layout.windowHeight + 24;
+    const y = layout.sill + 20;
     windows.forEach((window, column) => {
-      this.passengers[column]?.idle(time, column);
+      if (!calm) this.passengers[column]?.idle(time, column);
       if (window.phase !== 'waiting' || frozen) return;
       const share = Math.min(1, window.passenger.patienceLeft / window.passenger.patience);
       this.passengers[column]?.setMood(share > 0.5 ? 'waiting' : share > 0.25 ? 'worried' : 'cross');
-      const left = layout.columnX(column) - width / 2;
+      const left = layout.columnX(column) - BAR_WIDTH / 2;
       const colour = share > 0.5 ? colours.green : share > 0.25 ? colours.amber : colours.red;
-      g.fillStyle(colours.ink, 0.6).fillRoundedRect(left - 3, y - 3, width + 6, 26, 13);
-      if (share > 0.03) g.fillStyle(colour).fillRoundedRect(left, y, Math.max(20, width * share), 20, 10);
+      g.fillStyle(colours.ink).fillRoundedRect(left - 4, y - 4, BAR_WIDTH + 8, 28, 14);
+      if (share > 0.03) g.fillStyle(colour).fillRoundedRect(left, y, Math.max(20, BAR_WIDTH * share), 20, 10);
     });
   }
 }

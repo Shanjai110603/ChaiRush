@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { colours, css } from '../config/look';
 import type { Glass } from '../core/pour';
 import { t } from '../services/i18n';
-import { label } from './label';
+import { fit, label } from './label';
 
 /** Levels before the line when the hand lifts, to allow for the player's reaction. */
 const LIFT_EARLY = 0.08;
@@ -28,7 +28,7 @@ export class TutorialHand extends Phaser.GameObjects.Container {
       g.fillRoundedRect(-18 - grow, 48 - grow, 82 + grow * 2, 66 + grow * 2, 22 + grow);
       g.fillRoundedRect(-42 - grow, 56 - grow, 42 + grow * 2, 28 + grow * 2, 14 + grow);
     }
-    g.lineStyle(3, colours.train);
+    g.lineStyle(3, colours.ink);
     for (const x of [18, 34, 50]) g.lineBetween(x, 54, x, 78);
     this.word = label(scene, 90, 56, t('hold'), 54).setOrigin(0, 0.5);
     this.add([this.ring, this.hand, this.word]);
@@ -40,7 +40,7 @@ export class TutorialHand extends Phaser.GameObjects.Container {
     const beat = (time % 2200) / 2200;
     const lifted = pouring ? glass.level >= glass.target - LIFT_EARLY : !this.calm && (beat < 0.25 || beat > 0.85);
     const word = pouring && lifted ? 'letGo' : 'hold';
-    this.word.setText(t(word)).setColor(css(word === 'letGo' ? colours.gold : colours.light));
+    fit(this.word.setText(t(word)), 250).setColor(css(word === 'letGo' ? colours.gold : colours.light));
     const away = lifted ? 26 : 0;
     this.hand.y += (away - this.hand.y) * 0.25;
     this.hand.rotation = this.hand.y / 300;

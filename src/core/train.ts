@@ -16,6 +16,8 @@ export interface TrainStats {
 export class TrainRun {
   readonly stall: Stall;
   readonly stats: TrainStats = { perfect: 0, good: 0, over: 0 };
+  /** The Traveller was served well and gave back a page. */
+  pageFound = false;
   phase: TrainPhase = 'arriving';
   /** Seconds until departure. Frozen during the tutorial. */
   timeLeft: number;
@@ -58,7 +60,10 @@ export class TrainRun {
     const events: TrainEvent[] = this.stall.update(step);
     for (const event of events) {
       if (event.type === 'helped') this.stats.good += 1;
-      if (event.type === 'judged' && event.result in this.stats) this.stats[event.result as keyof TrainStats] += 1;
+      if (event.type !== 'judged') continue;
+      if (event.result in this.stats) this.stats[event.result as keyof TrainStats] += 1;
+      const isTraveller = this.stall.windows[event.column]?.passenger.type === 'traveller';
+      if (isTraveller && (event.result === 'perfect' || event.result === 'good')) this.pageFound = true;
     }
     if (this.stall.tutorial) return events;
     this.timeLeft = Math.max(0, this.timeLeft - step);

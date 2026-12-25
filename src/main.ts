@@ -1,30 +1,25 @@
 import Phaser from 'phaser';
-import { colours } from './config/look';
+import { BookScene } from './scenes/BookScene';
+import { BootScene } from './scenes/BootScene';
 import { BASE_HEIGHT, BASE_WIDTH } from './scenes/layout';
 import { PlayScene } from './scenes/PlayScene';
 import { ResultsScene } from './scenes/ResultsScene';
-
-const FONT_WAIT = 1500;
-
-/** Loads the font, but never holds the game up for long. */
-async function loadFont(): Promise<void> {
-  const font = new FontFace('Baloo 2', `url(${import.meta.env.BASE_URL}assets/fonts/baloo-2-latin.woff2)`, {
-    weight: '400 800',
-  });
-  const loaded = font.load().then(
-    () => void document.fonts.add(font),
-    () => undefined,
-  );
-  await Promise.race([loaded, new Promise<void>((resolve) => setTimeout(resolve, FONT_WAIT))]);
-}
+import { ShopScene } from './scenes/ShopScene';
+import { TitleScene } from './scenes/TitleScene';
+import { track } from './services/analytics';
+import { loadFonts } from './services/fonts';
+import { language } from './services/i18n';
+import { progress } from './services/progress';
 
 // Test machines have no graphics card, and WebGL in software is too slow to play on.
 const useCanvas = import.meta.env.MODE === 'e2e' && location.search === '?canvas';
 
-void loadFont().then(() => {
-  new Phaser.Game({
+track('game_start', { player: progress.train === 1 && !progress.tutorialDone ? 'new' : 'returning' });
+
+void loadFonts(language()).then(() => {
+  const game = new Phaser.Game({
     type: useCanvas ? Phaser.CANVAS : Phaser.AUTO,
-    backgroundColor: colours.counter,
+    backgroundColor: 0xffd9b0,
     banner: false,
     disableContextMenu: true,
     // Sound is made in services/audio.ts.
@@ -37,6 +32,8 @@ void loadFont().then(() => {
       width: BASE_WIDTH,
       height: BASE_HEIGHT,
     },
-    scene: [PlayScene, ResultsScene],
+    loader: { baseURL: import.meta.env.BASE_URL },
+    scene: [BootScene, TitleScene, PlayScene, ResultsScene, ShopScene, BookScene],
   });
+  if (import.meta.env.MODE !== 'production') Object.assign(window, { chaiRushGame: game });
 });

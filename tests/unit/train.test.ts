@@ -83,7 +83,7 @@ describe('stars', () => {
     expect(stars(level.threeStars)).toBe(3);
   });
 
-  it.each([1, 5, 10, 15])('fits three skill levels on train %i', (train) => {
+  it.each([1, 4, 9, 16, 31, 44])('fits three skill levels on train %i', (train) => {
     const average = (skill: Skill) => {
       const random = seeded(7);
       const trains = Array.from({ length: 80 }, () => playTrain(skill, rulesFor(train), random));

@@ -16,20 +16,33 @@ export interface PassengerKind {
   pay: number;
   /** Multiplies the tip again. */
   tip: number;
-  /** How often they appear, relative to the others. */
+  /** How often they appear, relative to the others. The Traveller has a schedule instead, in story.ts. */
   weight: number;
   /** First train they ride, so new faces turn up a few at a time. */
   fromTrain: number;
-  maxPerTrain: number;
 }
 
 export const passengerKinds: Record<PassengerType, PassengerKind> = {
-  regular: { glass: 'medium', patience: 8, pay: 1, tip: 1, weight: 50, fromTrain: 1, maxPerTrain: Infinity },
-  grandmother: { glass: 'small', patience: 12, pay: 1, tip: 1.3, weight: 18, fromTrain: 1, maxPerTrain: Infinity },
-  student: { glass: 'tall', patience: 8, pay: 1.2, tip: 1, weight: 20, fromTrain: 2, maxPerTrain: Infinity },
-  hurried: { glass: 'medium', patience: 4.5, pay: 1.8, tip: 1, weight: 14, fromTrain: 3, maxPerTrain: Infinity },
-  traveller: { glass: 'medium', patience: 12, pay: 1, tip: 1, weight: 8, fromTrain: 2, maxPerTrain: 1 },
+  regular: { glass: 'medium', patience: 8, pay: 1, tip: 1, weight: 50, fromTrain: 1 },
+  grandmother: { glass: 'small', patience: 12, pay: 1, tip: 1.3, weight: 18, fromTrain: 1 },
+  student: { glass: 'tall', patience: 8, pay: 1.2, tip: 1, weight: 20, fromTrain: 2 },
+  hurried: { glass: 'medium', patience: 4.5, pay: 1.8, tip: 1, weight: 14, fromTrain: 3 },
+  traveller: { glass: 'medium', patience: 12, pay: 1, tip: 1, weight: 0, fromTrain: 2 },
 };
 
-/** Number of different faces for a regular. */
-export const REGULAR_LOOKS = 4;
+/** Pictures for regulars. Each station lists its own in stations.ts. */
+export type RegularLook =
+  | 'uncle'
+  | 'flowers'
+  | 'farmer'
+  | 'curls'
+  | 'turban'
+  | 'veil'
+  | 'capboy'
+  | 'office'
+  | 'captain'
+  | 'scarf'
+  | 'ginger'
+  | 'afro'
+  | 'fringe'
+  | 'bucket';

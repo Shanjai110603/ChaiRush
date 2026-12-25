@@ -34,6 +34,8 @@ export function playTrain(skill: Skill, rules: TrainRules, random: () => number)
   let gaveUp = 0;
   let rushes = 0;
   while (run.phase !== 'gone') {
+    const monkey = run.stall.windows.findIndex((window) => window.phase === 'monkey');
+    if (monkey >= 0) run.press('bot', monkey);
     for (const event of run.update(step)) {
       if (event.type === 'gaveUp') gaveUp += 1;
       if (event.type === 'rushStarted') rushes += 1;

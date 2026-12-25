@@ -1,25 +1,30 @@
 import Phaser from 'phaser';
 import { balance } from '../config/balance';
-import { colours } from '../config/look';
+import { colours, reducedMotion } from '../config/look';
+import type { SpecialId, Station } from '../config/stations';
 import type { PourResult } from '../core/scoring';
+import { stallStage } from '../core/economy';
 import { rulesFor } from '../core/rules';
 import type { Stall } from '../core/stall';
+import { specialFor, stationFor } from '../core/stations';
 import { TrainRun, type TrainEvent, type TrainPhase } from '../core/train';
-import { bake } from '../entities/bake';
 import { GlassView, levelToY } from '../entities/GlassView';
 import { Hud } from '../entities/Hud';
 import { Kettle } from '../entities/Kettle';
-import { label } from '../entities/label';
+import { fit, label } from '../entities/label';
 import type { Mood, PassengerView } from '../entities/Passenger';
+import { loadStation, Scenery } from '../entities/Scenery';
 import { TrainView } from '../entities/TrainView';
 import { TutorialHand } from '../entities/TutorialHand';
+import { track } from '../services/analytics';
 import { sounds } from '../services/audio';
 import { t } from '../services/i18n';
 import { progress, save } from '../services/progress';
 import { computeLayout, type Layout } from './layout';
+import { onResize } from './screen';
 import type { ResultsData } from './ResultsScene';
 
-const DEPTH = { train: 1, glass: 3, kettle: 4, rush: 6, effects: 7, hud: 8 };
+const DEPTH = { train: 1, shade: 2, counter: 3, glass: 4, kettle: 5, weather: 7, rush: 8, effects: 9, hud: 10 };
 const MOODS: Record<PourResult, Mood> = {
   perfect: 'happy',
   good: 'calm',
@@ -35,13 +40,20 @@ const TEXT_COLOURS: Record<PourResult, number> = {
   spill: colours.bad,
 };
 const DOT = 'dot';
+const DROP = 'drop';
 
 export class PlayScene extends Phaser.Scene {
   private run!: TrainRun;
   private view!: Layout;
   private calm = false;
 
-  private backdrop!: Phaser.GameObjects.Image;
+  private station!: Station;
+  private special: SpecialId | null = null;
+  private scenery!: Scenery;
+  private counter: Phaser.GameObjects.Image[] = [];
+  private shade!: Phaser.GameObjects.Graphics;
+  private ravi!: Phaser.GameObjects.Container;
+  private startedAt = 0;
   private train!: TrainView;
   private glasses: GlassView[] = [];
   private kettle!: Kettle;
@@ -63,21 +75,40 @@ export class PlayScene extends Phaser.Scene {
     return this.run.stall;
   }
 
+  preload(): void {
+    loadStation(this, stationFor(progress.train));
+  }
+
   create(): void {
-    this.run = new TrainRun({ rules: rulesFor(progress.train, progress.upgrades), tutorial: !progress.tutorialDone });
-    this.calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const count = this.stall.windows.length;
-    this.backdrop = this.add.image(0, 0, '__DEFAULT');
-    this.train = new TrainView(this, count).setDepth(DEPTH.train);
-    this.glasses = this.stall.windows.map(() => new GlassView(this).setDepth(DEPTH.glass));
-    this.kettle = new Kettle(this);
+    const { train, tutorialDone, upgrades, pages } = progress;
+    this.station = stationFor(train);
+    this.special = specialFor(train)?.id ?? null;
+    this.run = new TrainRun({ rules: rulesFor(train, upgrades, pages), tutorial: !tutorialDone });
+    this.calm = reducedMotion();
+    this.startedAt = this.time.now;
+    sounds.playStation(this.station.id);
+
+    const { drink } = this.station;
+    this.scenery = new Scenery(this, this.station);
+    this.train = new TrainView(this, this.stall.windows.length, this.station.id, this.special === 'wedding').setDepth(DEPTH.train);
+    this.shade = this.add.graphics().setDepth(DEPTH.shade);
+    this.addCounter(stallStage(upgrades));
+    this.glasses = this.stall.windows.map(() => new GlassView(this, drink).setDepth(DEPTH.glass));
+    this.kettle = new Kettle(this, drink);
     this.kettle.setLayers(DEPTH.kettle);
+    this.ravi = this.add
+      .container(0, 0, [
+        this.add.image(0, 0, 'person-ravi').setOrigin(0.5, 0).setScale(0.8 / 1.5),
+        this.add.image(0, 0, 'face-happy').setOrigin(0.5, 0).setScale(0.8 / 1.5),
+      ])
+      .setDepth(DEPTH.kettle)
+      .setVisible(false);
     this.rushGlow = this.add.graphics().setDepth(DEPTH.rush).setAlpha(0);
     this.hand = this.stall.tutorial ? new TutorialHand(this, this.calm).setDepth(DEPTH.effects) : null;
     this.createParticles();
     this.hud = new Hud(this, progress.coins, this.calm).setDepth(DEPTH.hud);
     this.stall.windows.forEach((_, column) => this.dressColumn(column));
-    this.layOut(this.scale.width, this.scale.height);
+    onResize(this, (width, height) => this.layOut(width, height));
     this.bindInput();
     this.pullIn();
     if (import.meta.env.MODE !== 'production') {
@@ -110,7 +141,7 @@ export class PlayScene extends Phaser.Scene {
       }
     }
     this.emitSteam(delta);
-    this.train.updatePatience(stall.windows, view, stall.tutorial || this.run.phase !== 'stopped', time);
+    this.train.updatePatience(stall.windows, view, stall.tutorial || this.run.phase !== 'stopped', time, this.calm);
     this.hud.refresh(this.run, time);
     const practice = stall.windows[Math.floor(stall.windows.length / 2)];
     if (this.hand && practice) this.hand.refresh(practice.glass, pouring, time);
@@ -141,25 +172,14 @@ export class PlayScene extends Phaser.Scene {
     });
 
     const interrupt = () => this.stall.cancel();
-    const visibility = () => {
-      interrupt();
-      if (document.hidden) {
-        sounds.stopPour();
-        sounds.suspend();
-      } else {
-        sounds.unlock();
-      }
-    };
-    const resize = () => this.applyLayout();
     window.addEventListener('blur', interrupt);
     window.addEventListener('touchcancel', interrupt, true);
-    document.addEventListener('visibilitychange', visibility);
-    this.scale.on(Phaser.Scale.Events.RESIZE, resize);
+    document.addEventListener('visibilitychange', interrupt);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      sounds.stopPour();
       window.removeEventListener('blur', interrupt);
       window.removeEventListener('touchcancel', interrupt, true);
-      document.removeEventListener('visibilitychange', visibility);
-      this.scale.off(Phaser.Scale.Events.RESIZE, resize);
+      document.removeEventListener('visibilitychange', interrupt);
     });
   }
 
@@ -193,8 +213,19 @@ export class PlayScene extends Phaser.Scene {
         break;
       case 'tutorialDone':
         progress.tutorialDone = true;
+        save();
+        track('tutorial_done', { seconds: Math.round((this.time.now - this.startedAt) / 1000) });
         this.hand?.destroy();
         this.hand = null;
+        break;
+      case 'monkeyCame':
+        this.showMonkey(event.column);
+        break;
+      case 'shooed':
+        this.sendMonkeyOff(event.column, event.reward);
+        break;
+      case 'stole':
+        this.sendMonkeyOff(event.column, -event.coins);
         break;
       case 'rushStarted':
         this.startRush();
@@ -212,9 +243,19 @@ export class PlayScene extends Phaser.Scene {
     this.hand?.setVisible(false);
     for (const glass of this.glasses) glass.setAlpha(0);
     sounds.chug(false);
+    this.announce();
     if (this.calm) return;
     this.train.x = this.view.width + 150;
     this.tweens.add({ targets: this.train, x: 0, duration, ease: 'Cubic.easeOut' });
+  }
+
+  /** Names the station and its drink, or what is special about this train. */
+  private announce(): void {
+    const { id } = this.station;
+    const middle = this.view.width / 2;
+    const y = this.view.spoutY + 90;
+    this.popText(middle, t(this.special ?? id), colours.gold, 80, y, 1300);
+    this.popText(middle, this.special ? t(id) : t(`drink-${id}`), colours.light, 50, y + 74, 1300);
   }
 
   private changePhase(phase: TrainPhase): void {
@@ -223,14 +264,14 @@ export class PlayScene extends Phaser.Scene {
         this.train.x = 0;
         this.hand?.setVisible(true);
         this.stall.windows.forEach((window, column) => {
-          if (window.phase !== 'empty') this.tweens.add({ targets: this.glasses[column], alpha: 1, duration: 180 });
+          if (window.phase !== 'empty' && window.phase !== 'monkey') this.tweens.add({ targets: this.glasses[column], alpha: 1, duration: 180 });
         });
         break;
       case 'whistling':
         sounds.whistle(true);
         this.tweens.add({ targets: this.rushGlow, alpha: 0, duration: 300 });
         this.stall.windows.forEach((window, column) => {
-          if (window.phase !== 'empty') this.tweens.add({ targets: this.glasses[column], alpha: 0, duration: 300 });
+          if (window.phase !== 'empty' && window.phase !== 'monkey') this.tweens.add({ targets: this.glasses[column], alpha: 0, duration: 300 });
         });
         break;
       case 'leaving':
@@ -258,9 +299,15 @@ export class PlayScene extends Phaser.Scene {
       stars: run.stars,
       stats: { ...run.stats },
       earned: this.stall.coins,
+      pageFound: run.pageFound,
     };
+    track('train_complete', { train: progress.train, served: run.served, perfects: run.stats.perfect });
     progress.coins += this.stall.coins;
     progress.train += 1;
+    if (run.pageFound) {
+      progress.pages += 1;
+      track('page_found', { page: progress.pages });
+    }
     save();
     this.scene.launch('Results', results);
   }
@@ -305,7 +352,7 @@ export class PlayScene extends Phaser.Scene {
     this.tweens.add({
       targets: glass,
       y: passenger.y + 14,
-      scale: 0.5,
+      scale: 0.42,
       duration: 260,
       ease: 'Cubic.easeInOut',
       onComplete: () => {
@@ -326,9 +373,48 @@ export class PlayScene extends Phaser.Scene {
     sounds.result('good', 0);
     passenger.setMood('calm');
     this.popText(x, t('helper'), colours.light, 44);
+    this.showRavi(x);
     this.serve(glass, passenger);
     this.payCoins(x, pay);
     this.tweens.add({ targets: passenger, alpha: 0, delay: 650, duration: 200 });
+  }
+
+  private showRavi(x: number): void {
+    const { glassBottom } = this.view;
+    this.tweens.killTweensOf(this.ravi);
+    this.ravi.setPosition(x, glassBottom + 20).setVisible(true).setAlpha(this.calm ? 0 : 1);
+    this.tweens.add({
+      targets: this.ravi,
+      ...(this.calm ? { alpha: 1 } : { y: glassBottom - 130 }),
+      duration: 220,
+      hold: 500,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => this.ravi.setVisible(false),
+    });
+  }
+
+  private showMonkey(column: number): void {
+    const monkey = this.train.passengers[column];
+    if (!monkey) return;
+    this.placeColumn(column);
+    monkey.become('monkey', '');
+    sounds.monkey(false);
+    this.popText(this.view.columnX(column), t('monkey'), colours.gold, 50);
+    const home = monkey.y;
+    this.tweens.add({ targets: monkey, y: { from: home + 120, to: home }, alpha: { from: 0, to: 1 }, duration: 220, ease: 'Back.easeOut' });
+  }
+
+  /** Off it goes, with `coins` won or lost. */
+  private sendMonkeyOff(column: number, coins: number): void {
+    const monkey = this.train.passengers[column];
+    const x = this.view.columnX(column);
+    sounds.monkey(true);
+    this.tweens.add({ targets: monkey, y: this.view.sill + 160, alpha: 0, duration: 260, ease: 'Back.easeIn' });
+    if (coins > 0) this.payCoins(x, coins);
+    if (coins >= 0) return;
+    this.popText(x, String(coins), colours.bad, 52);
+    this.hud.setCoins(progress.coins + this.stall.coins);
   }
 
   private giveUp(column: number): void {
@@ -362,7 +448,9 @@ export class PlayScene extends Phaser.Scene {
   private dressColumn(column: number): void {
     const window = this.stall.windows[column];
     if (!window) return;
-    this.train.passengers[column]?.become(window.passenger.type, window.passenger.look);
+    const { type, look } = window.passenger;
+    const { looks } = this.station;
+    this.train.passengers[column]?.become(type, looks[Math.floor(look * looks.length)] ?? 'uncle');
     this.glasses[column]?.reset(window.glass.size, this.stall.rules.perfectZone);
   }
 
@@ -383,11 +471,13 @@ export class PlayScene extends Phaser.Scene {
     message: string,
     colour: number,
     size: number,
-    y = this.view.windowTop + 36,
+    y = this.view.windowTop + 24,
     hold = 480,
   ): void {
-    const text = label(this, x, y, message, size, colour).setDepth(DEPTH.effects);
-    if (!this.calm) this.tweens.add({ targets: text, scale: { from: 0.5, to: 1 }, duration: 180, ease: 'Back.easeOut' });
+    // Over a column it stays inside that column. Announcements may use the whole screen.
+    const text = fit(label(this, x, y, message, size, colour), hold > 480 ? 680 : 232).setDepth(DEPTH.effects);
+    const { scale } = text;
+    if (!this.calm) this.tweens.add({ targets: text, scale: { from: scale / 2, to: scale }, duration: 180, ease: 'Back.easeOut' });
     this.tweens.add({
       targets: text,
       y: y - (this.calm ? 0 : 30),
@@ -447,7 +537,7 @@ export class PlayScene extends Phaser.Scene {
         gravityY: 900,
         lifespan: { min: 250, max: 520 },
         scale: { start: 0.24, end: 0.08 },
-        tint: [colours.tea, colours.teaLight, colours.foam],
+        tint: [this.station.drink.colour, this.station.drink.light, this.station.drink.foam],
       })
       .setDepth(DEPTH.effects);
     this.sparks = this.add
@@ -459,6 +549,44 @@ export class PlayScene extends Phaser.Scene {
         tint: [colours.gold, colours.light],
       })
       .setDepth(DEPTH.effects);
+    this.createWeather()?.setDepth(DEPTH.weather);
+  }
+
+  /** Rain on monsoon trains, a light drizzle in London, petals at a wedding. */
+  private createWeather(): Phaser.GameObjects.Particles.ParticleEmitter | null {
+    const wet = this.special === 'monsoon';
+    if (this.calm) return null;
+    if (wet || this.station.drizzle) {
+      if (!this.textures.exists(DROP)) {
+        const drop = this.make.graphics({}, false);
+        drop.fillStyle(colours.rain).fillRoundedRect(0, 0, 4, 34, 2).generateTexture(DROP, 4, 34);
+        drop.destroy();
+      }
+      return this.add.particles(0, 0, DROP, {
+        x: { min: 0, max: 2600 },
+        y: -40,
+        speedY: { min: 900, max: 1200 },
+        speedX: -120,
+        rotate: 6,
+        lifespan: 1700,
+        quantity: wet ? 3 : 1,
+        frequency: wet ? 28 : 60,
+        alpha: wet ? 0.6 : 0.35,
+      });
+    }
+    if (this.special !== 'wedding') return null;
+    return this.add.particles(0, 0, DOT, {
+      x: { min: 0, max: 2600 },
+      y: -20,
+      speedY: { min: 70, max: 130 },
+      speedX: { min: -30, max: 30 },
+      lifespan: 14000,
+      frequency: 160,
+      scaleX: 0.45,
+      scaleY: 0.3,
+      rotate: { start: 0, end: 360 },
+      tint: [0xff9d2e, 0xff6f91, 0xffc23a],
+    });
   }
 
   private emitSteam(delta: number): void {
@@ -475,20 +603,96 @@ export class PlayScene extends Phaser.Scene {
 
   // Screen
 
-  private applyLayout(): void {
-    const { width, height } = this.scale.gameSize;
-    // Refreshes also fire when nothing changed. Laying out again would cut movements short.
-    if (width === this.view.width && height === this.view.height) return;
-    this.layOut(width, height);
+  /** Decorations on the counter grow with the stall. */
+  private addCounter(stage: number): void {
+    const wide = (key: string) => this.add.image(0, 0, key).setDepth(DEPTH.counter).setScale(1 / 1.5);
+    this.counter = [];
+    if (stage >= 1) this.counter.push(wide('counter-lights').setOrigin(0.5, 0).setData('drop', 26));
+    if (stage >= 2) this.counter.push(wide('counter-flowers').setOrigin(0.5, 0).setData('drop', 18));
+    if (stage >= 2) {
+      for (const side of [-1, 1]) {
+        this.counter.push(wide('counter-pot').setOrigin(0.5, 1).setData({ side, drop: 4 }));
+      }
+    }
+    if (stage >= 3) {
+      this.counter.push(this.add.image(0, 0, 'awning').setOrigin(0.5, 0).setDepth(DEPTH.counter).setData('top', true));
+    }
   }
 
   private layOut(width: number, height: number): void {
     this.view = computeLayout(width, height);
-    this.hud.layout(width);
-    this.drawScenery();
-    this.train.drawCarriage(this.view);
-    this.hand?.setPosition(this.view.columnX((this.stall.windows.length - 1) / 2), this.view.glassBottom + 24);
+    const { rail, glassBottom } = this.view;
+    this.hud.layOut(width);
+    this.scenery.layOut(width, height, rail, (g) => this.drawCounter(g));
+    this.train.layOut(this.view);
+    for (const thing of this.counter) {
+      if (thing.getData('top')) {
+        thing.setPosition(width / 2, -4).setScale(Math.max(1, width / 960) / 1.5, 1 / 1.5);
+        continue;
+      }
+      const side = (thing.getData('side') as number | undefined) ?? 0;
+      thing.setPosition(width / 2 + side * Math.min(width / 2 - 40, 420), glassBottom + (thing.getData('drop') as number));
+      // Phones have no room beside the glasses, so the pots only show on wider screens.
+      if (side) thing.setVisible(width > 900);
+    }
+    this.drawShade();
+    const glow = this.rushGlow.clear();
+    for (const [size, alpha] of [
+      [70, 0.16],
+      [44, 0.26],
+      [20, 0.6],
+    ] as const) {
+      glow.lineStyle(size, colours.gold, alpha).strokeRect(0, 0, width, height);
+    }
+    this.hand?.setPosition(this.view.columnX((this.stall.windows.length - 1) / 2), glassBottom + 24);
     this.stall.windows.forEach((_, column) => this.placeColumn(column));
+  }
+
+  /** Platform edge, and the wooden counter with its station cloth. */
+  private drawCounter(g: Phaser.GameObjects.Graphics): void {
+    const { width, height, rail, glassBottom } = this.view;
+    const { counter, cloth } = this.station;
+    const top = glassBottom - 34;
+    g.fillStyle(colours.light, 0.5).fillRect(0, rail + 26, width, 10);
+    g.fillStyle(colours.ink, 0.1);
+    for (let x = (width / 2) % 120; x < width; x += 120) g.fillRect(x, rail + 36, 4, top - rail - 36);
+    g.fillStyle(colours.ink).fillRect(0, top - 5, width, height);
+    g.fillStyle(colours.woodLight).fillRect(0, top, width, 50);
+    g.fillStyle(colours.light, 0.3).fillRect(0, top, width, 8);
+    g.fillStyle(colours.ink).fillRect(0, top + 50, width, 5);
+    g.fillStyle(counter).fillRect(0, top + 55, width, height);
+    // A cloth with a zigzag hem.
+    const hem = top + 55 + 46;
+    g.fillStyle(cloth[0]).fillRect(0, top + 55, width, 46);
+    g.fillStyle(cloth[1]).fillRect(0, top + 72, width, 9);
+    for (let x = (width / 2) % 60 - 60; x < width; x += 60) {
+      g.fillStyle(cloth[0]).fillTriangle(x, hem - 1, x + 60, hem - 1, x + 30, hem + 30);
+      g.fillStyle(cloth[1]).fillCircle(x + 30, hem + 6, 6);
+    }
+    g.fillStyle(colours.ink, 0.14);
+    for (let x = (width / 2) % 150; x < width; x += 150) g.fillRect(x, hem + 34, 5, height);
+  }
+
+  /** Lamplight on night trains, and a grey sky in the monsoon. */
+  private drawShade(): void {
+    const g = this.shade.clear();
+    const { width, height, windowTop, columnX } = this.view;
+    if (this.special === 'night') {
+      // Dark everywhere except the lit windows.
+      const tall = 236;
+      g.fillStyle(colours.night, 0.55).fillRect(0, 0, width, windowTop).fillRect(0, windowTop + tall, width, height);
+      let from = 0;
+      this.stall.windows.forEach((_, column) => {
+        const x = columnX(column) - 100;
+        g.fillStyle(colours.night, 0.55).fillRect(from, windowTop, x - from, tall);
+        for (const size of [0, 24, 48]) {
+          g.fillStyle(colours.gold, 0.08).fillRoundedRect(x - size / 2, windowTop - size / 2, 200 + size, tall + size, 30);
+        }
+        from = x + 200;
+      });
+      g.fillStyle(colours.night, 0.55).fillRect(from, windowTop, width, tall);
+    }
+    if (this.special === 'monsoon') g.fillStyle(0x4a6078, 0.28).fillRect(0, 0, width, height);
   }
 
   /** Puts a passenger and glass at rest, ending any movement still running. */
@@ -496,37 +700,12 @@ export class PlayScene extends Phaser.Scene {
     const { view } = this;
     const passenger = this.train.passengers[column];
     const glass = this.glasses[column];
+    const phase = this.stall.windows[column]?.phase;
     if (!passenger || !glass) return;
     this.tweens.killTweensOf([passenger, glass]);
-    const shown = this.stall.windows[column]?.phase === 'empty' ? 0 : 1;
     const x = view.columnX(column);
-    passenger.setPosition(x, view.windowTop + view.windowHeight).setAlpha(shown);
-    const atCounter = this.run.phase === 'stopped';
-    glass.setPosition(x, view.glassBottom).setScale(1).setAngle(0).setAlpha(atCounter ? shown : 0);
-  }
-
-  private drawScenery(): void {
-    const { width, height, windowTop, windowHeight, glassBottom } = this.view;
-    const rail = windowTop + windowHeight + 98;
-    bake(this.backdrop, 'backdrop', width, height, (g) => {
-      g.fillStyle(colours.sky).fillRect(0, 0, width, height);
-      // Hills, seen when the platform is empty.
-      g.fillStyle(colours.windowBack, 0.5);
-      g.fillEllipse(width * 0.2, rail, width * 0.9, 360).fillEllipse(width * 0.8, rail, width, 260);
-      g.fillStyle(colours.counterTop).fillRect(0, rail, width, height);
-      g.fillStyle(colours.trainTrim).fillRect(0, rail, width, 8);
-      g.fillStyle(colours.sky).fillRect(0, rail + 24, width, height);
-      g.fillStyle(colours.counter).fillRect(0, glassBottom - 34, width, height);
-      g.fillStyle(colours.counterTop).fillRect(0, glassBottom - 34, width, 56);
-    });
-
-    const glow = this.rushGlow.clear();
-    for (const [size, alpha] of [
-      [70, 0.12],
-      [44, 0.2],
-      [20, 0.5],
-    ] as const) {
-      glow.lineStyle(size, colours.gold, alpha).strokeRect(0, 0, width, height);
-    }
+    passenger.setPosition(x, view.sill).setAlpha(phase === 'empty' ? 0 : 1);
+    const hasGlass = this.run.phase === 'stopped' && phase !== 'empty' && phase !== 'monkey';
+    glass.setPosition(x, view.glassBottom).setScale(1).setAngle(0).setAlpha(hasGlass ? 1 : 0);
   }
 }

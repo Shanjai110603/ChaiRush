@@ -1,23 +1,30 @@
 import Phaser from 'phaser';
-import { colours } from '../config/look';
+import { ART_SCALE, colours, reducedMotion } from '../config/look';
+import { upgradeIds } from '../config/upgrades';
+import { canBuy } from '../core/economy';
 import type { TrainStats } from '../core/train';
-import { label } from '../entities/label';
-import { points } from '../entities/points';
+import { Button } from '../entities/Button';
+import { ink } from '../entities/label';
 import { sounds } from '../services/audio';
 import { t } from '../services/i18n';
+import { progress } from '../services/progress';
+import type { BookData } from './BookScene';
+import { onConfirm, onResize, panel } from './screen';
 
 export interface ResultsData {
   train: number;
   stars: number;
   stats: TrainStats;
   earned: number;
+  pageFound: boolean;
 }
 
-const PANEL_WIDTH = 600;
-const PANEL_HEIGHT = 660;
+const WIDTH = 610;
+const HEIGHT = 690;
 
 /** Shown over the empty platform once a train has gone. */
 export class ResultsScene extends Phaser.Scene {
+  private pageFound = false;
   private leaving = false;
 
   constructor() {
@@ -26,45 +33,56 @@ export class ResultsScene extends Phaser.Scene {
 
   create(data: ResultsData): void {
     this.leaving = false;
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const panel = this.add.container();
-    const g = this.add.graphics();
-    g.fillStyle(colours.ink, 0.88).fillRoundedRect(-PANEL_WIDTH / 2, -PANEL_HEIGHT / 2, PANEL_WIDTH, PANEL_HEIGHT, 44);
-    panel.add([g, label(this, 0, -272, t('train', { n: data.train }), 48)]);
-    this.addStars(panel, data.stars, calm);
-
+    this.pageFound = data.pageFound;
+    const calm = reducedMotion();
+    const card = this.add.container(0, 0, [panel(this, WIDTH, HEIGHT), ink(this, 0, -290, t('train', { n: data.train }), 48)]);
+    this.addStars(card, data.stars, calm);
     const served = data.stats.perfect + data.stats.good + data.stats.over;
-    this.addFigure(panel, -185, served, (icon) => {
-      icon.fillStyle(colours.tea).fillPoints(points([-20, -12], [-15, 24], [15, 24], [20, -12]), true);
-      icon.lineStyle(5, colours.light);
-      icon.strokePoints(points([-23, -28], [-16, 26], [16, 26], [23, -28]), false);
-    });
-    this.addFigure(panel, 0, data.stats.perfect, (icon) => {
-      icon.fillStyle(colours.gold).fillRect(-26, -4, 52, 8).fillTriangle(-20, 0, -38, -13, -38, 13).fillTriangle(20, 0, 38, -13, 38, 13);
-    });
-    this.addFigure(panel, 185, data.earned, (icon) => {
-      icon.fillStyle(colours.gold).fillCircle(0, 0, 25).lineStyle(5, colours.goldTea).strokeCircle(0, 0, 19);
-    });
-    panel.add(this.nextButton(calm));
+    this.addFigure(card, -185, served, 'icon-cup');
+    this.addFigure(card, 0, data.stats.perfect, null);
+    this.addFigure(card, 185, data.earned, 'coin');
 
-    const layout = () => {
-      const { width, height } = this.scale.gameSize;
-      panel.setPosition(width / 2, height / 2);
-    };
-    layout();
-    this.scale.on(Phaser.Scale.Events.RESIZE, layout);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, layout));
-    if (!calm) this.tweens.add({ targets: panel, alpha: { from: 0, to: 1 }, scale: { from: 0.9, to: 1 }, duration: 220 });
+    // A short wait, so a thumb still pouring does not skip the results.
+    this.time.delayedCall(500, () => {
+      const next = new Button(this, 0, 172, { width: 480, height: 112, text: t('next'), onPress: () => this.leave('Play') });
+      const affordable = upgradeIds.some((id) => canBuy(progress, id));
+      const shop = new Button(this, 0, 288, {
+        width: 400,
+        height: 90,
+        text: t('stall'),
+        icon: 'icon-stall',
+        colour: affordable ? 'green' : 'plain',
+        onPress: () => this.leave('Shop'),
+      });
+      card.add([next, shop]);
+    });
+    onConfirm(this, () => this.leave('Play'));
+    onResize(this, (width, height) => card.setPosition(width / 2, height / 2));
+    if (!calm) this.tweens.add({ targets: card, alpha: { from: 0, to: 1 }, scale: { from: 0.9, to: 1 }, duration: 220 });
   }
 
-  private addStars(panel: Phaser.GameObjects.Container, stars: number, calm: boolean): void {
+  private leave(to: 'Play' | 'Shop'): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    sounds.unlock();
+    this.scene.stop('Play');
+    if (this.pageFound) {
+      const book: BookData = { page: progress.pages, next: to, reveal: true };
+      this.scene.start('Book', book);
+    } else {
+      this.scene.start(to, to === 'Shop' ? { next: 'Play' } : {});
+    }
+  }
+
+  private addStars(card: Phaser.GameObjects.Container, stars: number, calm: boolean): void {
     for (let i = 0; i < 3; i++) {
       const x = (i - 1) * 160;
-      const y = i === 1 ? -150 : -130;
-      panel.add(this.add.star(x, y, 5, 34, 68).setStrokeStyle(6, colours.kettleShade).setLineJoin('round'));
+      const y = i === 1 ? -168 : -148;
+      const draw = (colour: number) => this.add.star(x, y, 5, 36, 70, colour).setStrokeStyle(8, colours.ink).setLineJoin('round');
+      card.add(draw(colours.panelShade));
       if (i >= stars) continue;
-      const star = this.add.star(x, y, 5, 34, 68, colours.gold).setStrokeStyle(6, colours.light).setLineJoin('round');
-      panel.add(star);
+      const star = draw(colours.gold);
+      card.add(star);
       const delay = 350 + i * 320;
       this.time.delayedCall(delay, () => sounds.star(i));
       if (calm) continue;
@@ -73,38 +91,25 @@ export class ResultsScene extends Phaser.Scene {
     }
   }
 
-  private addFigure(
-    panel: Phaser.GameObjects.Container,
-    x: number,
-    value: number,
-    draw: (icon: Phaser.GameObjects.Graphics) => void,
-  ): void {
-    const icon = this.add.graphics({ x, y: 15 });
-    draw(icon);
-    panel.add([icon, label(this, x, 82, String(value), 52)]);
-  }
-
-  private nextButton(calm: boolean): Phaser.GameObjects.Container {
-    const back = this.add.graphics();
-    back.fillStyle(colours.gold).fillRoundedRect(-200, -52, 400, 104, 52);
-    const text = label(this, -22, 0, t('next'), 48);
-    const arrow = this.add.graphics();
-    arrow.fillStyle(colours.ink).fillTriangle(136, -22, 136, 22, 172, 0);
-    const button = this.add.container(0, 232, [back, text, arrow]).setSize(400, 104);
-    const go = () => {
-      if (this.leaving) return;
-      this.leaving = true;
-      sounds.unlock();
-      this.scene.start('Play');
-    };
-    // A short wait, so a thumb still pouring does not skip the results.
-    this.time.delayedCall(500, () => {
-      button.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, go);
-      for (const key of ['SPACE', 'ENTER']) {
-        this.input.keyboard?.addKey(key).on(Phaser.Input.Keyboard.Events.DOWN, go);
+  /** A picture over a number. Without a picture name it draws the Perfect line. */
+  private addFigure(card: Phaser.GameObjects.Container, x: number, value: number, picture: string | null): void {
+    if (picture) {
+      card.add(this.add.image(x, -18, picture).setScale((picture === 'coin' ? 1.2 : 0.72) / ART_SCALE));
+    } else {
+      const g = this.add.graphics({ x, y: -18 });
+      for (const [colour, grow] of [
+        [colours.ink, 6],
+        [colours.gold, 0],
+      ] as const) {
+        g.fillStyle(colour).fillRect(-24 - grow, -5 - grow, 48 + grow * 2, 10 + grow * 2);
+        for (const side of [-1, 1]) {
+          const tip = side * (20 - grow * 1.4);
+          const wide = side * (42 + grow);
+          g.fillTriangle(tip, 0, wide, -16 - grow * 1.4, wide, 16 + grow * 1.4);
+        }
       }
-    });
-    if (!calm) this.tweens.add({ targets: button, scale: 1.04, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    return button;
+      card.add(g);
+    }
+    card.add(ink(this, x, 52, String(value), 50));
   }
 }

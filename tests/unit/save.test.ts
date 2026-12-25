@@ -9,6 +9,10 @@ describe('saves', () => {
     progress.coins = 321;
     progress.tutorialDone = true;
     progress.upgrades.masala = 3;
+    progress.pages = 4;
+    progress.lastGift = '2026-01-01';
+    progress.language = 'ta';
+    progress.muted = true;
     expect(parseSave(serialise(progress))).toEqual(progress);
   });
 
@@ -27,6 +31,7 @@ describe('saves', () => {
     const text =
       '{"version":1,"train":12,"coins":640,"tutorialDone":true,"upgrades":{"spout":2,"masala":1,"benches":0,"friend":0,"helper":1}}';
     expect(parseSave(text)).toMatchObject({ train: 12, coins: 640, tutorialDone: true, upgrades: { spout: 2, helper: 1 } });
+    expect(parseSave(text)).toMatchObject({ pages: 0, endingSeen: false, lastGift: null, language: null, muted: false });
   });
 
   it('reads the known fields of a save from a newer game', () => {

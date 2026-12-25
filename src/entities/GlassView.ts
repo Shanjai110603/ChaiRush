@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { colours } from '../config/look';
+import type { Drink } from '../config/stations';
 import type { Glass } from '../core/pour';
 import { glassSizes, type GlassSize } from '../config/passengers';
 
@@ -25,7 +26,10 @@ export class GlassView extends Phaser.GameObjects.Container {
   private ripple = 0;
   private foam = 0;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(
+    scene: Phaser.Scene,
+    private readonly drink: Drink,
+  ) {
     super(scene);
     this.back = scene.add.graphics();
     this.tea = scene.add.graphics();
@@ -37,7 +41,7 @@ export class GlassView extends Phaser.GameObjects.Container {
   reset(size: GlassSize, perfectZone: number): void {
     this.size = size;
     this.perfectZone = perfectZone;
-    this.back.clear().fillStyle(colours.glass, 0.16).fillPoints(this.outline(), true);
+    this.back.clear().fillStyle(colours.glass, 0.42).fillPoints(this.outline(), true);
     this.shown = 0;
     this.ripple = 0;
     this.foam = 0;
@@ -75,9 +79,9 @@ export class GlassView extends Phaser.GameObjects.Container {
       surface.push(new Phaser.Math.Vector2(-half + across * half * 2, y + wave * this.ripple));
     }
     const base = [new Phaser.Math.Vector2(BOTTOM_HALF, 0), new Phaser.Math.Vector2(-BOTTOM_HALF, 0)];
-    g.fillStyle(golden ? colours.goldTea : colours.tea).fillPoints([...surface, ...base], true);
+    g.fillStyle(golden ? colours.goldTea : this.drink.colour).fillPoints([...surface, ...base], true);
     // A lighter side gives the tea some body.
-    g.fillStyle(golden ? colours.goldTeaLight : colours.teaLight, 0.55).fillPoints(
+    g.fillStyle(golden ? colours.goldTeaLight : this.drink.light, 0.55).fillPoints(
       [
         new Phaser.Math.Vector2(-half + 10, y + 8),
         new Phaser.Math.Vector2(-half + 28, y + 8),
@@ -88,14 +92,14 @@ export class GlassView extends Phaser.GameObjects.Container {
     );
     const foam = Math.min(4 + this.foam * 8, -y);
     const under = surface.map((p) => new Phaser.Math.Vector2(p.x, p.y + foam)).reverse();
-    g.fillStyle(colours.foam).fillPoints([...surface, ...under], true);
+    g.fillStyle(golden ? colours.goldFoam : this.drink.foam).fillPoints([...surface, ...under], true);
   }
 
   private drawFront(glass: Glass, time: number): void {
     const g = this.front.clear();
-    g.lineStyle(5, colours.glass, 0.75);
+    g.lineStyle(6, colours.ink);
     g.strokePoints(this.outline(), false);
-    g.fillStyle(colours.glass, 0.3).fillRoundedRect(TOP_HALF - 24, levelToY(this.size, 1) + 20, 7, 90, 3);
+    g.fillStyle(colours.glass, 0.7).fillRoundedRect(TOP_HALF - 24, levelToY(this.size, 1) + 20, 7, 90, 3);
 
     // The line grows and turns gold inside the Perfect zone: size as well as colour.
     const near =
@@ -106,10 +110,11 @@ export class GlassView extends Phaser.GameObjects.Container {
     const thick = near ? 9 + Math.sin(time / 40) * 2 : 5;
     const reach = half + (near ? 12 : 6);
     const colour = near ? colours.gold : colours.light;
-    g.fillStyle(colours.ink, 0.55).fillRect(-reach - 2, y - thick / 2 - 2, reach * 2 + 4, thick + 4);
+    g.fillStyle(colours.ink).fillRect(-reach - 2, y - thick / 2 - 2, reach * 2 + 4, thick + 4);
     g.fillStyle(colour).fillRect(-reach, y - thick / 2, reach * 2, thick);
     for (const side of [-1, 1]) {
       const tip = side * reach;
+      g.fillStyle(colours.ink).fillTriangle(tip - side * 6, y, tip + side * 22, y - 19, tip + side * 22, y + 19);
       g.fillStyle(colour).fillTriangle(tip, y, tip + side * 18, y - 13, tip + side * 18, y + 13);
     }
   }
@@ -124,6 +129,6 @@ export class GlassView extends Phaser.GameObjects.Container {
       new Phaser.Math.Vector2(halfWidth(high), levelToY(this.size, high)),
       new Phaser.Math.Vector2(halfWidth(low), levelToY(this.size, low)),
     ];
-    g.fillStyle(colours.gold, near ? 0.5 : 0.28).fillPoints(strip, true);
+    g.fillStyle(colours.gold, near ? 0.75 : 0.5).fillPoints(strip, true);
   }
 }

@@ -1,5 +1,6 @@
+import { PAGE_COUNT } from '../config/story';
 import { MAX_LEVEL, upgradeIds } from '../config/upgrades';
-import { newProgress, type Progress } from './progress';
+import { languages, newProgress, type Progress } from './progress';
 
 type Data = Record<string, unknown>;
 
@@ -7,7 +8,10 @@ type Data = Record<string, unknown>;
  * One step per format change: `migrations[0]` turns version 1 into version 2, and so on.
  * Never edit a step once it has shipped. Add another.
  */
-export const migrations: readonly ((old: Data) => Data)[] = [];
+export const migrations: readonly ((old: Data) => Data)[] = [
+  // 1 to 2: recipe pages, the daily visitor and settings.
+  (old) => ({ ...old, pages: 0, endingSeen: false, lastGift: null, language: null, muted: false }),
+];
 
 export const SAVE_VERSION = migrations.length + 1;
 
@@ -35,6 +39,11 @@ export function parseSave(text: string | null): Progress {
     train: whole(data.train, 1, Number.MAX_SAFE_INTEGER, fresh.train),
     coins: whole(data.coins, 0, Number.MAX_SAFE_INTEGER, fresh.coins),
     tutorialDone: data.tutorialDone === true,
+    pages: whole(data.pages, 0, PAGE_COUNT, 0),
+    endingSeen: data.endingSeen === true,
+    lastGift: typeof data.lastGift === 'string' ? data.lastGift : null,
+    language: languages.find((language) => language === data.language) ?? null,
+    muted: data.muted === true,
   };
 }
 

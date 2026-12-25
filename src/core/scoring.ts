@@ -18,11 +18,11 @@ export function judgePour(level: number, target: number, toppedUp: boolean, perf
 }
 
 /** Coins for a result, tip included. */
-export function payFor(result: PourResult, type: PassengerType): number {
+export function payFor(result: PourResult, type: PassengerType, tips = 1): number {
   const { perfectTip, goodTip, overShare } = balance.pay;
   const kind = passengerKinds[type];
   const base = balance.pay.base * kind.pay;
-  const tip = kind.pay * kind.tip;
+  const tip = kind.pay * kind.tip * tips;
   switch (result) {
     case 'perfect':
       return Math.round(base + perfectTip * tip);

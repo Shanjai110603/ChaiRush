@@ -1,9 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
+import type Phaser from 'phaser';
+import type { Progress } from '../../src/core/progress';
+import { SAVE_VERSION } from '../../src/core/save';
 import type { TrainRun } from '../../src/core/train';
 
 declare global {
   interface Window {
     chaiRush?: { run: TrainRun; columnX: (column: number) => number };
+    chaiRushGame?: Phaser.Game;
   }
 }
 
@@ -63,12 +67,47 @@ const state = (page: Page) =>
 
 let problems: string[] = [];
 
-async function open(page: Page, path: string): Promise<void> {
+const onScreen = (page: Page, scene: string) =>
+  page.waitForFunction((key) => window.chaiRushGame?.scene.isActive(key), scene, { timeout: 15_000 });
+
+/** Opens the title screen, with a save if given. */
+async function openTitle(page: Page, path: string, save?: Partial<Progress>): Promise<void> {
+  if (save) {
+    await page.addInitScript(
+      (text) => {
+        if (!localStorage.getItem('chai-rush')) localStorage.setItem('chai-rush', text);
+      },
+      JSON.stringify({ version: SAVE_VERSION, ...save }),
+    );
+  }
   await page.goto(path);
-  await page.waitForFunction(() => window.chaiRush, undefined, { timeout: 8000 }).catch(() => {
+  await onScreen(page, 'Title').catch(() => {
     throw new Error(`The game did not start. ${problems.join(' | ')}`);
   });
+  // Screens ignore keys for a moment, so a press meant for the last one does not skip this one.
+  await page.waitForTimeout(700);
+}
+
+async function open(page: Page, path: string, save?: Partial<Progress>): Promise<void> {
+  await openTitle(page, path, save);
+  // Slow machines may not be listening yet, so press until it takes.
+  await expect(async () => {
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.chaiRushGame!.scene.isActive('Play'), undefined, { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
   await waiting(page, 1);
+}
+
+/** Taps a point given in game units from the middle of the screen. */
+async function tap(page: Page, x: number, y: number): Promise<void> {
+  const at = await page.locator('canvas').evaluate(
+    (el: HTMLCanvasElement, [dx, dy]) => ({
+      x: ((el.width / 2 + dx) / el.width) * el.clientWidth,
+      y: ((el.height / 2 + dy) / el.height) * el.clientHeight,
+    }),
+    [x, y] as const,
+  );
+  await page.mouse.click(at.x, at.y);
 }
 
 test.beforeEach(({ page }) => {
@@ -146,31 +185,97 @@ test('enough Perfects start Rush', async ({ page }, info) => {
   await page.keyboard.up('3');
 });
 
-test('a train leaves, shows results, and the next one keeps the coins', async ({ page }, info) => {
-  await open(page, '/?canvas');
+/** Ends the train that is at the platform, and waits for the results. */
+async function finishTrain(page: Page): Promise<void> {
+  await page.evaluate(() => (window.chaiRush!.run.timeLeft = 0.5));
+  await onScreen(page, 'Results');
+  await page.waitForTimeout(1700);
+}
+
+const saved = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('chai-rush') ?? '{}') as Progress);
+
+test('finish a train, buy an upgrade, reload, and progress is kept', async ({ page }, info) => {
+  await open(page, '/?canvas', { train: 2, coins: 400, tutorialDone: true });
   await pour(page, 1, -0.01);
   await expect.poll(() => state(page)).toMatchObject({ perfect: 1 });
   const { coins } = await state(page);
-  await waiting(page, 0);
-  await waiting(page, 2);
-  await page.evaluate(() => {
-    const { run } = window.chaiRush!;
-    run.timeLeft = 4;
-    run.stall.windows[0]!.passenger.patienceLeft = 1.5;
-    run.stall.windows[2]!.passenger.patienceLeft = 2.5;
-  });
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: info.outputPath('red-signal.png') });
-  await page.waitForFunction(() => window.chaiRush!.run.phase === 'gone', undefined, { timeout: 20_000 });
-  await page.waitForTimeout(1800);
+  await finishTrain(page);
   await page.screenshot({ path: info.outputPath('results.png') });
+  expect(await saved(page)).toMatchObject({ train: 3, coins: 400 + coins });
 
-  const old = await page.evaluateHandle(() => window.chaiRush!.run);
+  await tap(page, 0, 288);
+  await onScreen(page, 'Shop');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: info.outputPath('shop.png') });
+  const height = await page.locator('canvas').evaluate((el: HTMLCanvasElement) => el.height);
+  // The first row of the list, which hangs from the bottom of the screen.
+  await tap(page, 233, height / 2 - 605);
+  await expect.poll(async () => (await saved(page)).upgrades.spout).toBe(1);
+  await page.screenshot({ path: info.outputPath('bought.png') });
+  const before = await saved(page);
+  expect(before.coins).toBeLessThan(400);
+
+  await page.reload();
+  await onScreen(page, 'Title');
+  expect(await saved(page)).toEqual(before);
+  await page.waitForTimeout(700);
   await page.keyboard.press('Enter');
-  await page.waitForFunction((before) => window.chaiRush!.run !== before, old);
-  await page.waitForFunction(() => window.chaiRush!.run.phase === 'stopped');
-  expect(coins).toBeGreaterThan(0);
-  expect(await state(page)).toMatchObject({ coins: 0, tutorial: false });
-  await waiting(page, 0);
-  await page.screenshot({ path: info.outputPath('second-train.png') });
+  await waiting(page, 1);
+  expect(await page.evaluate(() => window.chaiRush!.run.stall.rules.train)).toBe(3);
+});
+
+test('the Traveller gives back a page, and the last one ends the story', async ({ page }, info) => {
+  await open(page, '/?canvas', { train: 41, pages: 11, tutorialDone: true, language: 'en' });
+  await page.evaluate(() => {
+    const window_ = window.chaiRush!.run.stall.windows[1]!;
+    Object.assign(window_.passenger, { type: 'traveller', patienceLeft: 1000 });
+  });
+  await pour(page, 1, -0.01);
+  await expect.poll(() => page.evaluate(() => window.chaiRush!.run.pageFound)).toBe(true);
+  await finishTrain(page);
+  await page.keyboard.press('Enter');
+  await onScreen(page, 'Book');
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: info.outputPath('page.png') });
+  expect(await saved(page)).toMatchObject({ pages: 12, endingSeen: false });
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await saved(page)).endingSeen).toBe(true);
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: info.outputPath('ending.png') });
+  await page.keyboard.press('Enter');
+  await onScreen(page, 'Play');
+});
+
+test('the monkey can be shooed for coins', async ({ page }, info) => {
+  await open(page, '/?canvas', { train: 3, pages: 1, tutorialDone: true });
+  await page.evaluate(() => {
+    const { stall } = window.chaiRush!.run;
+    Object.assign(stall, { random: () => 0 });
+    stall.windows[1]!.passenger.patienceLeft = 0.01;
+  });
+  await page.waitForFunction(() => window.chaiRush!.run.stall.windows[1]!.phase === 'monkey');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: info.outputPath('monkey.png') });
+  await page.keyboard.press('2');
+  await expect.poll(() => state(page)).toMatchObject({ coins: 15 });
+});
+
+test('changes language and gives the daily gift once', async ({ page }, info) => {
+  await openTitle(page, '/?canvas', { train: 8, coins: 10, pages: 2, tutorialDone: true, language: 'en' });
+  const { width, height } = await page
+    .locator('canvas')
+    .evaluate((el: HTMLCanvasElement) => ({ width: el.width, height: el.height }));
+  await tap(page, 116 - width / 2, 56 - height / 2);
+  await expect.poll(async () => (await saved(page)).language).toBe('ta');
+  await page.waitForTimeout(400);
+  const ground = Math.min(height * 0.62, height - 380);
+  await tap(page, 140, ground + 311 - height / 2);
+  await expect.poll(async () => (await saved(page)).coins).toBe(110);
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: info.outputPath('gift.png') });
+  await page.waitForTimeout(2200);
+  await tap(page, 140, ground + 311 - height / 2);
+  await page.waitForTimeout(300);
+  expect((await saved(page)).coins).toBe(110);
 });
