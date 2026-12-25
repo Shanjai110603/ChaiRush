@@ -70,7 +70,7 @@ export class Hud extends Phaser.GameObjects.Container {
       const blink = signal === 'red' && run.phase === 'stopped' && !this.calm && Math.floor(time / 250) % 2 === 1;
       g.fillStyle(lit && !blink ? colour : colours.train).fillCircle(x, -11, lit ? 16 : 10);
     });
-    const share = run.timeLeft / balance.train.stayTime;
+    const share = run.timeLeft / run.stall.rules.stayTime;
     g.fillStyle(colours.ink, 0.6).fillRoundedRect(-66, 17, 132, 22, 11);
     if (share > 0.02) g.fillStyle(colours.light).fillRoundedRect(-62, 21, Math.max(14, 124 * share), 14, 7);
   }
@@ -85,7 +85,7 @@ export class Hud extends Phaser.GameObjects.Container {
       g.fillStyle(colours.gold).fillRoundedRect(-79, -9, Math.max(18, 158 * share), 18, 9);
       return;
     }
-    const needed = stall.difficulty.rushPerfects;
+    const needed = stall.rules.rushPerfects;
     for (let i = 0; i < needed; i++) {
       const x = (i - (needed - 1) / 2) * 34;
       const cup = points([x - 11, -14], [x - 7, 14], [x + 7, 14], [x + 11, -14]);

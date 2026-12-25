@@ -4,7 +4,9 @@
   "private": true,
   "description": "One-thumb tea stall game",
   "type": "module",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "vite --host",
     "build": "vite build && node scripts/check-size.mjs",
@@ -12,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && npm run typecheck",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "simulate": "SHOW_BALANCE=1 vitest run tests/unit/economy.test.ts tests/unit/train.test.ts --silent=false --reporter=verbose"
   },
   "dependencies": {
     "phaser": "4.3.0"

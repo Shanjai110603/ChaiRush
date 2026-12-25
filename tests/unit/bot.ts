@@ -1,3 +1,4 @@
+import type { TrainRules } from '../../src/core/rules';
 import { TrainRun } from '../../src/core/train';
 
 /** A simulated player. `error` is the usual miss from the line, `reaction` the pause between glasses. */
@@ -23,8 +24,8 @@ export function seeded(seed: number): () => number {
   };
 }
 
-export function playTrain(skill: Skill, train: number, random: () => number): { run: TrainRun; gaveUp: number; rushes: number } {
-  const run = new TrainRun({ train, random });
+export function playTrain(skill: Skill, rules: TrainRules, random: () => number): { run: TrainRun; gaveUp: number; rushes: number } {
+  const run = new TrainRun({ rules, random });
   const step = 1 / 60;
   const miss = () => skill.error * Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
   let column = -1;

@@ -134,7 +134,7 @@ test('enough Perfects start Rush', async ({ page }, info) => {
   await skipTutorial(page);
   await page.evaluate(() => {
     const { stall } = window.chaiRush!.run;
-    stall.rushCharge = stall.difficulty.rushPerfects - 1;
+    stall.rushCharge = stall.rules.rushPerfects - 1;
   });
   await pour(page, 0, -0.01);
   await page.waitForFunction(() => window.chaiRush!.run.stall.inRush);

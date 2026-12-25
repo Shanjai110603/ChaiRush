@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { balance } from '../config/balance';
 import { colours } from '../config/look';
 import type { PourResult } from '../core/scoring';
+import { rulesFor } from '../core/rules';
 import type { Stall } from '../core/stall';
 import { TrainRun, type TrainEvent, type TrainPhase } from '../core/train';
 import { bake } from '../entities/bake';
@@ -14,7 +15,7 @@ import { TrainView } from '../entities/TrainView';
 import { TutorialHand } from '../entities/TutorialHand';
 import { sounds } from '../services/audio';
 import { t } from '../services/i18n';
-import { progress } from '../services/progress';
+import { progress, save } from '../services/progress';
 import { computeLayout, type Layout } from './layout';
 import type { ResultsData } from './ResultsScene';
 
@@ -63,7 +64,7 @@ export class PlayScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.run = new TrainRun({ train: progress.train, tutorial: !progress.tutorialDone });
+    this.run = new TrainRun({ rules: rulesFor(progress.train, progress.upgrades), tutorial: !progress.tutorialDone });
     this.calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const count = this.stall.windows.length;
     this.backdrop = this.add.image(0, 0, '__DEFAULT');
@@ -181,6 +182,9 @@ export class PlayScene extends Phaser.Scene {
       case 'judged':
         this.showResult(event.column, event.result, event.pay, event.streak);
         break;
+      case 'helped':
+        this.showHelp(event.column, event.pay);
+        break;
       case 'gaveUp':
         this.giveUp(event.column);
         break;
@@ -257,6 +261,7 @@ export class PlayScene extends Phaser.Scene {
     };
     progress.coins += this.stall.coins;
     progress.train += 1;
+    save();
     this.scene.launch('Results', results);
   }
 
@@ -312,6 +317,20 @@ export class PlayScene extends Phaser.Scene {
     });
   }
 
+  /** Ravi serves this one: the glass fills and goes by itself. */
+  private showHelp(column: number, pay: number): void {
+    const glass = this.glasses[column];
+    const passenger = this.train.passengers[column];
+    if (!glass || !passenger) return;
+    const x = this.view.columnX(column);
+    sounds.result('good', 0);
+    passenger.setMood('calm');
+    this.popText(x, t('helper'), colours.light, 44);
+    this.serve(glass, passenger);
+    this.payCoins(x, pay);
+    this.tweens.add({ targets: passenger, alpha: 0, delay: 650, duration: 200 });
+  }
+
   private giveUp(column: number): void {
     const passenger = this.train.passengers[column];
     sounds.gaveUp();
@@ -344,7 +363,7 @@ export class PlayScene extends Phaser.Scene {
     const window = this.stall.windows[column];
     if (!window) return;
     this.train.passengers[column]?.become(window.passenger.type, window.passenger.look);
-    this.glasses[column]?.reset(window.glass.size, this.stall.difficulty.perfectZone);
+    this.glasses[column]?.reset(window.glass.size, this.stall.rules.perfectZone);
   }
 
   private arrive(column: number): void {

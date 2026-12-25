@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { balance } from '../../src/config/balance';
 import { ramp } from '../../src/config/difficulty';
 import { difficultyFor } from '../../src/core/difficulty';
+import { rulesFor } from '../../src/core/rules';
 import { starsFor, TrainRun, type TrainEvent } from '../../src/core/train';
 import { playTrain, seeded, SKILLS, type Skill } from './bot';
 
@@ -85,7 +86,7 @@ describe('stars', () => {
   it.each([1, 5, 10, 15])('fits three skill levels on train %i', (train) => {
     const average = (skill: Skill) => {
       const random = seeded(7);
-      const trains = Array.from({ length: 80 }, () => playTrain(skill, train, random));
+      const trains = Array.from({ length: 80 }, () => playTrain(skill, rulesFor(train), random));
       const mean = (pick: (t: (typeof trains)[number]) => number) =>
         Number((trains.reduce((sum, t) => sum + pick(t), 0) / trains.length).toFixed(2));
       return {

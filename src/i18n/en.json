@@ -11,5 +11,19 @@
   "hold": "Hold",
   "letGo": "Let go!",
   "train": "Train {n}",
-  "next": "Next train"
+  "next": "Next train",
+  "shop": "Tea stall",
+  "done": "Done",
+  "max": "Full",
+  "helper": "Ravi!",
+  "upgradeSpout": "Steady spout",
+  "upgradeSpoutInfo": "Wider Perfect line",
+  "upgradeMasala": "Better masala",
+  "upgradeMasalaInfo": "More pay for every glass",
+  "upgradeBenches": "Warm benches",
+  "upgradeBenchesInfo": "Passengers wait longer",
+  "upgradeFriend": "Station friend",
+  "upgradeFriendInfo": "The train stays longer",
+  "upgradeHelper": "Helper Ravi",
+  "upgradeHelperInfo": "Serves a glass now and then"
 }

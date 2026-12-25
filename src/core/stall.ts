@@ -1,7 +1,6 @@
 import { balance } from '../config/balance';
 import { passengerKinds, type PassengerType } from '../config/passengers';
-import type { Difficulty } from '../config/difficulty';
-import { difficultyFor } from './difficulty';
+import { rulesFor, type TrainRules } from './rules';
 import { newPassenger, pickType, type Passenger } from './passengers';
 import { glassWithTarget, newGlass, pourInto, type Glass } from './pour';
 import { judgePour, nextStreak, payFor, type PourResult } from './scoring';
@@ -26,12 +25,14 @@ export type StallEvent =
   /** A tutorial glass was overfilled and emptied again. */
   | { type: 'retried'; column: number }
   | { type: 'tutorialDone' }
+  /** Ravi served a glass. It counts as Good and leaves the streak alone. */
+  | { type: 'helped'; column: number; pay: number }
   | { type: 'rushStarted' }
   | { type: 'rushEnded' };
 
 export interface StallOptions {
-  /** Train number, from 1. Decides who may turn up. */
-  train?: number;
+  /** What makes this train different. Defaults to train 1 without upgrades. */
+  rules?: TrainRules;
   /** Start with one frozen practice glass. */
   tutorial?: boolean;
   random?: () => number;
@@ -67,14 +68,15 @@ export class Stall {
   private holds: Hold[] = [];
   private pouring = false;
   private events: StallEvent[] = [];
-  readonly difficulty: Difficulty;
-  private readonly train: number;
+  readonly rules: TrainRules;
+  /** Seconds until Ravi can serve again. */
+  private helperLeft: number;
   private readonly random: () => number;
   private readonly seen = new Map<PassengerType, number>();
 
-  constructor({ train = 1, tutorial = false, random = Math.random }: StallOptions = {}) {
-    this.train = train;
-    this.difficulty = difficultyFor(train);
+  constructor({ rules = rulesFor(1), tutorial = false, random = Math.random }: StallOptions = {}) {
+    this.rules = rules;
+    this.helperLeft = rules.helperEvery ?? 0;
     this.tutorial = tutorial;
     this.random = random;
     this.windows = Array.from({ length: balance.window.count }, () => this.arrival());
@@ -122,18 +124,19 @@ export class Stall {
     this.updateKettle(step);
     this.updatePour(step);
     this.updateRush(step);
+    this.updateHelper(step);
     const events = this.events;
     this.events = [];
     return events;
   }
 
   private arrival(): StallWindow {
-    const type = pickType(this.train, this.seen, this.random);
+    const type = pickType(this.rules.train, this.seen, this.random);
     this.seen.set(type, (this.seen.get(type) ?? 0) + 1);
     return {
       phase: 'arriving',
       phaseLeft: balance.window.arriveTime,
-      passenger: newPassenger(type, this.random, this.difficulty.patience),
+      passenger: newPassenger(type, this.random, this.rules.patience),
       glass: newGlass(passengerKinds[type].glass, this.random),
     };
   }
@@ -204,7 +207,7 @@ export class Stall {
       window.glass.golden = this.inRush;
       this.events.push({ type: 'pourStarted', column: hold.column });
     }
-    pourInto(window.glass, step, this.difficulty.pourSpeed);
+    pourInto(window.glass, step, this.rules.pourSpeed);
     const { glass } = window;
     if (glass.level >= (glass.golden ? glass.target : 1)) {
       // Forget this finger, so the next passenger's glass does not start filling under it.
@@ -212,6 +215,34 @@ export class Stall {
       this.dropActiveHold();
       this.judge(hold.column);
     }
+  }
+
+  private updateHelper(step: number): void {
+    const { helperEvery } = this.rules;
+    if (helperEvery === null || this.tutorial) return;
+    this.helperLeft -= step;
+    if (this.helperLeft > 0) return;
+    // He leaves alone any glass the player has started or is reaching for.
+    const free = this.windows
+      .map((window, column) => ({ window, column }))
+      .filter(({ window, column }) => window.phase === 'waiting' && window.glass.level === 0 && !this.isHeld(column))
+      .sort((a, b) => a.window.passenger.patienceLeft - b.window.passenger.patienceLeft)[0];
+    if (!free) return;
+    this.helperLeft = helperEvery;
+    const { window, column } = free;
+    window.glass.level = window.glass.target;
+    const pay = this.pay('good', window);
+    this.coins += pay;
+    this.empty(window);
+    this.events.push({ type: 'helped', column, pay });
+  }
+
+  private isHeld(column: number): boolean {
+    return this.holds.some((hold) => hold.column === column);
+  }
+
+  private pay(result: PourResult, window: StallWindow): number {
+    return Math.round(payFor(result, window.passenger.type) * this.rules.pay);
   }
 
   private updateRush(step: number): void {
@@ -240,7 +271,7 @@ export class Stall {
     if (glass.golden) glass.level = glass.target;
     const result = glass.golden
       ? 'perfect'
-      : judgePour(glass.level, glass.target, glass.toppedUp, this.difficulty.perfectZone);
+      : judgePour(glass.level, glass.target, glass.toppedUp, this.rules.perfectZone);
 
     if (this.tutorial && (result === 'over' || result === 'spill')) {
       glass.level = 0;
@@ -248,7 +279,7 @@ export class Stall {
       return;
     }
 
-    const pay = payFor(result, window.passenger.type);
+    const pay = this.pay(result, window);
     this.coins += pay;
     this.streak = nextStreak(this.streak, result);
     if (result === 'short') {
@@ -270,7 +301,7 @@ export class Stall {
     // Golden glasses do not count, or one Rush would feed the next for ever.
     if (result !== 'perfect' || golden) return;
     this.rushCharge += 1;
-    if (this.rushCharge < this.difficulty.rushPerfects) return;
+    if (this.rushCharge < this.rules.rushPerfects) return;
     this.rushCharge = 0;
     this.rushLeft = balance.rush.duration;
     this.events.push({ type: 'rushStarted' });

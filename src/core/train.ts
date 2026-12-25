@@ -18,11 +18,12 @@ export class TrainRun {
   readonly stats: TrainStats = { perfect: 0, good: 0, over: 0 };
   phase: TrainPhase = 'arriving';
   /** Seconds until departure. Frozen during the tutorial. */
-  timeLeft: number = balance.train.stayTime;
+  timeLeft: number;
   private phaseLeft: number = balance.train.arriveTime;
 
   constructor(options: StallOptions = {}) {
     this.stall = new Stall(options);
+    this.timeLeft = this.stall.rules.stayTime;
   }
 
   get signal(): Signal {
@@ -36,7 +37,7 @@ export class TrainRun {
   }
 
   get stars(): 1 | 2 | 3 {
-    return starsFor(this.stats, this.stall.difficulty);
+    return starsFor(this.stats, this.stall.rules);
   }
 
   press(source: string, column: number): void {
@@ -56,6 +57,7 @@ export class TrainRun {
     }
     const events: TrainEvent[] = this.stall.update(step);
     for (const event of events) {
+      if (event.type === 'helped') this.stats.good += 1;
       if (event.type === 'judged' && event.result in this.stats) this.stats[event.result as keyof TrainStats] += 1;
     }
     if (this.stall.tutorial) return events;
