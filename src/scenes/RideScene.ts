@@ -141,6 +141,7 @@ export class RideScene extends Phaser.Scene {
     for (const event of ride.update(delta / 1000)) this.react(event);
     if (this.leaving) this.rollAway(delta);
     this.train.place(this.leaving?.position ?? ride.position, view.spoutX, view.width);
+    if (!this.calm) this.train.sway(this.leaving?.speed ?? ride.speed, ride.caught ?? ride.aim, delta);
     if (!this.calm) this.scenery.drift((this.evening ? 1 : -1) * Math.min(60, Math.max(-20, ride.position * 0.008)));
 
     const pouring = ride.phase === 'pouring';
@@ -221,6 +222,7 @@ export class RideScene extends Phaser.Scene {
     switch (event.type) {
       case 'caught':
         if (event.clean && !this.calm) this.cameras.main.shake(70, 0.0025);
+        tick(event.clean ? 14 : 7);
         break;
       case 'pouring':
         if (!this.evening) sounds.startPour(ride.level);
@@ -294,6 +296,7 @@ export class RideScene extends Phaser.Scene {
       this.drops.explode(24, spoutX, surface);
       this.shake(130, 0.005);
     } else if (quality !== 'good') {
+      tick(22);
       this.sparks.explode(quality === 'just' ? 30 : 16, spoutX, surface);
     }
     if (!this.calm) this.tweens.add({ targets: seen.person, y: seen.person.y - 14, duration: 120, yoyo: true, ease: 'Quad.easeOut' });
@@ -465,7 +468,7 @@ export class RideScene extends Phaser.Scene {
     const inside = kind && ride.caught !== null ? Math.min(ride.level, 1) * glassHeight(kind) * (kind === 'cutting' ? 0.5 : 1) : 0;
     this.kettle.setPosition(view.spoutX, view.spoutY);
     const lean = this.calm ? 0 : Math.min(26, ride.speed / 16);
-    this.kettle.pour(pouring, view.glassBase - inside, -lean, time, delta);
+    this.kettle.pour(pouring, ride.phase === 'braking' && ride.aim !== null, view.glassBase - inside, -lean, time, delta);
   }
 
   /** The brass tray that rises to meet a glass. */
@@ -698,6 +701,11 @@ export class RideScene extends Phaser.Scene {
       this.add.particles(0, 0, DOT, { x: across, y: -20, speedY: { min: 70, max: 130 }, speedX: this.season === 'harvest' ? -160 : { min: -30, max: 30 }, lifespan: 14000, frequency: 190, scaleX: 0.42, scaleY: 0.26, rotate: { start: 0, end: 360 }, tint }).setDepth(DEPTH.weather);
     }
   }
+}
+
+/** A small buzz in the hand, on phones that can. Browsers allow it only after a first touch. */
+function tick(milliseconds: number): void {
+  if (navigator.userActivation?.hasBeenActive && !reducedMotion()) navigator.vibrate?.(milliseconds);
 }
 
 /** A wide wooden counter with a cloth hanging from its edge. */

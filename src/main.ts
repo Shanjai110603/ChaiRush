@@ -37,5 +37,6 @@ void loadFonts(language()).then(() => {
     loader: { baseURL: import.meta.env.BASE_URL },
     scene: [BootScene, TitleScene, RideScene, HomeScene, CardScene, ShelfScene, AlbumScene, DailyScene],
   });
+  if (location.hash === '#tune') void import('./tune').then(({ openTuning }) => openTuning());
   if (import.meta.env.MODE !== 'production') Object.assign(window, { chaiRushGame: game });
 });

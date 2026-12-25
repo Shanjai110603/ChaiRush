@@ -13,6 +13,8 @@ export class TrainView extends Phaser.GameObjects.Container {
   readonly riders: RiderView[];
   private readonly carriages: { x: number; parts: Phaser.GameObjects.Image[] }[] = [];
   private readonly wheels: Phaser.GameObjects.Graphics;
+  /** People and their glasses swing as the train brakes and pulls away. */
+  private swing = { angle: 0, turn: 0, speed: 0 };
   /** 1 when the train rolls left, -1 when it rolls right. */
   private readonly way: 1 | -1;
 
@@ -56,6 +58,23 @@ export class TrainView extends Phaser.GameObjects.Container {
       front.setVisible(isNear(x, 200));
     }
     this.drawWheels(position, width);
+  }
+
+  /** Leans everyone with the train's changes of speed. Whoever is being served holds still. */
+  sway(speed: number, still: number | null, delta: number): void {
+    const seconds = Math.min(0.04, delta / 1000);
+    if (seconds <= 0) return;
+    const { swing } = this;
+    const push = Math.max(-2600, Math.min(2600, (speed - swing.speed) / seconds));
+    swing.speed = speed;
+    // A soft spring, pushed by the brakes.
+    swing.turn += (this.way * push * 0.0022 - swing.angle * 130 - swing.turn * 9) * seconds;
+    swing.angle = Math.max(-0.085, Math.min(0.085, swing.angle + swing.turn * seconds));
+    this.riders.forEach(({ person, front }, index) => {
+      const lean = index === still ? 0 : swing.angle;
+      person.rotation += (lean * 0.8 - person.rotation) * 0.5;
+      front.rotation += (lean - front.rotation) * 0.5;
+    });
   }
 
   /** Spokes, so the wheels are seen to turn. */

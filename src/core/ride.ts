@@ -96,7 +96,8 @@ export class Ride {
   private readonly patient: number;
   private readonly end: number;
   private holding = false;
-  private brake = { from: 0, to: 0, time: 0 };
+  private brake = { from: 0, to: 0, speed: 0, time: 0, length: 1 };
+  private restLeft = 0;
   private lingerLeft = 0;
   private flawed = false;
   private topped = false;
@@ -120,7 +121,7 @@ export class Ride {
 
   get topSpeed(): number {
     const { first, full, fullDay, perSteam, wind } = numbers.speed;
-    const calm = this.mode === 'evening' ? 0.85 : 1;
+    const calm = this.mode === 'evening' ? 0.95 : 1;
     const guard = this.guardLeft > 0 ? numbers.guard.slower : 1;
     return (fade(first, full, this.day, fullDay) + this.steam * perSteam + (this.windy ? wind : 0)) * calm * guard;
   }
@@ -159,11 +160,21 @@ export class Ride {
       return;
     }
     if (this.phase !== 'rolling') return;
+    this.restLeft = 0;
     const stop = this.position + (this.speed * numbers.brakeTime) / 2;
     const near = this.nearest(stop);
-    const to = near ? this.helped(stop, near.x) : stop;
+    let to = near ? this.helped(stop, near.x) : stop;
+    let length = numbers.brakeTime;
+    const short = near ? near.x - to : 0;
+    if (near && short > numbers.catch.reach && short <= numbers.catch.early) {
+      // Too soon. Roll on to the edge of reach instead of stopping dead before them.
+      to = near.x - numbers.catch.reach * 0.8;
+      length += (to - stop) / Math.max(120, this.speed);
+    } else if (near && short < -numbers.catch.reach && short >= -numbers.catch.late) {
+      to = near.x + numbers.catch.reach * 0.8;
+    }
     this.aim = near && Math.abs(to - near.x) <= numbers.catch.reach + EPSILON ? near.index : null;
-    this.brake = { from: this.position, to, time: 0 };
+    this.brake = { from: this.position, to, speed: this.speed, time: 0, length };
     this.phase = 'braking';
   }
 
@@ -171,9 +182,7 @@ export class Ride {
     if (!this.holding) return;
     this.holding = false;
     if (this.phase === 'pouring') this.stopPour();
-    else if (this.phase === 'still') this.roll(0.35);
-    // Let go while still braking: the train never quite stopped.
-    else if (this.phase === 'braking') this.roll(0.5);
+    else if (this.phase === 'still' || this.phase === 'braking') this.roll();
   }
 
   /** The system took the touch away. Stop pouring, but do not judge it. */
@@ -183,7 +192,7 @@ export class Ride {
       this.lingerLeft = Infinity;
     }
     this.holding = false;
-    if (this.phase === 'braking' || this.phase === 'still') this.roll(0.35);
+    if (this.phase === 'braking' || this.phase === 'still') this.roll();
   }
 
   update(seconds: number): RideEvent[] {
@@ -198,6 +207,10 @@ export class Ride {
   }
 
   private rollOn(step: number): void {
+    if (this.restLeft > 0) {
+      this.restLeft -= step;
+      return;
+    }
     this.speed = Math.min(this.topSpeed, this.speed + numbers.speed.acceleration * step);
     const waitFor = this.learning ? this.nearest(this.position) : null;
     // It glides to a stop by itself, and stays until the thumb comes down.
@@ -233,14 +246,21 @@ export class Ride {
   }
 
   private brakeOn(step: number): void {
-    this.brake.time = Math.min(numbers.brakeTime, this.brake.time + step);
-    const share = this.brake.time / numbers.brakeTime;
-    this.position = this.brake.from + (this.brake.to - this.brake.from) * (1 - (1 - share) ** 2);
-    this.speed *= 1 - step / numbers.brakeTime;
-    if (share < 1) return;
+    const { brake } = this;
+    brake.time = Math.min(brake.length, brake.time + step);
+    const s = brake.time / brake.length;
+    // A smooth curve that leaves at the speed the train had and arrives at rest, so it never jerks.
+    const before = this.position;
+    this.position =
+      brake.from * (2 * s ** 3 - 3 * s ** 2 + 1) +
+      brake.speed * brake.length * (s ** 3 - 2 * s ** 2 + s) +
+      brake.to * (3 * s ** 2 - 2 * s ** 3);
+    if (step > 0) this.speed = Math.max(0, (this.position - before) / step);
+    if (s < 1) return;
     this.speed = 0;
     this.phase = 'still';
     this.catchHere();
+    this.aim = null;
   }
 
   private nearest(at: number): { index: number; x: number } | null {
@@ -312,7 +332,7 @@ export class Ride {
   private pourOn(step: number): void {
     const kind = this.nextGlass;
     const style = this.mode === 'morning' && kind ? glassStyles[kind] : null;
-    const rate = style ? style.rate * (style.shape?.(this.level) ?? 1) : numbers.tray.rate;
+    const rate = style ? style.rate * numbers.pour.speed * (style.shape?.(this.level) ?? 1) : numbers.tray.rate;
     const before = this.level;
     this.level = Math.min(1, this.level + rate * step);
     if (style?.creep) this.position += (this.level - before) * style.creep;
@@ -339,7 +359,8 @@ export class Ride {
       this.serve('untidy');
       return;
     }
-    if (Math.abs(miss) > this.perfectZone + EPSILON || this.topped) this.flawed = true;
+    const zone = this.perfectZone + (miss > 0 ? numbers.pour.late : 0);
+    if (Math.abs(miss) > zone + EPSILON || this.topped) this.flawed = true;
     if (this.lineIndex < this.lines.length - 1) {
       this.lineIndex += 1;
       this.topped = false;
@@ -393,7 +414,8 @@ export class Ride {
       this.finish();
       return;
     }
-    this.roll(0.45);
+    this.restLeft = numbers.rest;
+    this.roll();
   }
 
   private countSteam(quality: 'perfect' | 'good' | 'untidy'): void {
@@ -419,9 +441,9 @@ export class Ride {
     this.steam = 0;
   }
 
-  /** Sets the train moving again at a share of its top speed. */
-  private roll(share: number): void {
+  /** Sets the train moving again. */
+  private roll(): void {
     this.phase = 'rolling';
-    this.speed = Math.max(this.speed, this.topSpeed * share * 0.5);
+    this.speed = Math.max(this.speed, this.topSpeed * numbers.speed.start);
   }
 }

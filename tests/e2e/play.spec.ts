@@ -217,3 +217,20 @@ test('shows every language and the album', async ({ page }, info) => {
   }
   await page.screenshot({ path: info.outputPath('story.png') });
 });
+
+test('the feel can be tuned while playing, and only when asked', async ({ page }) => {
+  await open(page, '/?canvas');
+  await expect(page.locator('#tune')).toHaveCount(0);
+  await page.goto('about:blank');
+  await open(page, '/?canvas#tune');
+  await page.locator('#tune summary').click();
+  await page.locator('#tune input').nth(7).fill('2');
+  await page.locator('#tune summary').click();
+  await confirm(page, 'Ride');
+  await play(page, 1, 0.3);
+  await page.keyboard.up('Space');
+  await page.locator('#tune summary').click();
+  await expect(page.getByText('Pour speed: 2')).toBeVisible();
+  await page.getByText('Reset').click();
+  await expect(page.getByText('Pour speed: 1')).toBeVisible();
+});

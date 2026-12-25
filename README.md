@@ -18,6 +18,8 @@ Needs Node 22.12 or later.
 
 Pour, train and Rush numbers are in `src/config/balance.ts`; how they rise by train is in `src/config/difficulty.ts`; passengers are in `src/config/passengers.ts`.
 
+Open the game with `#tune` at the end of the address for a panel that changes the feel while you play.
+
 | To change | Look in |
 |---|---|
 | Brakes, catching, pouring, the tray | `src/config/ride.ts` |

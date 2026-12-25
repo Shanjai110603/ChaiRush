@@ -44,7 +44,7 @@ describe('catching', () => {
     expect(ride.offset).toBeCloseTo(0);
   });
 
-  const { clean, help, reach } = numbers.catch;
+  const { clean, help, reach, early } = numbers.catch;
   it.each([
     [clean + help - 4, true],
     [clean + help + 4, false],
@@ -56,11 +56,33 @@ describe('catching', () => {
 
   it('misses beyond reach, and the train rolls on after letting go', () => {
     const ride = make(['plain']);
-    expect(catchAt(ride, 0, -(reach + help + 10))).toContainEqual({ type: 'empty' });
+    expect(catchAt(ride, 0, -(early + 20))).toContainEqual({ type: 'empty' });
     expect(ride.caught).toBeNull();
     ride.release();
     run(ride, 0.5);
-    expect(ride.position).toBeGreaterThan(-50);
+    expect(ride.position).toBeGreaterThan(-60);
+  });
+
+  it('rolls on to the glass when pressed a little too soon', () => {
+    const ride = make(['plain']);
+    expect(catchAt(ride, 0, -(reach + help + 60))).toContainEqual({ type: 'caught', rider: 0, clean: false });
+    expect(served(pourTo(ride))).toEqual([expect.objectContaining({ quality: 'good' })]);
+  });
+
+  it('eases back when pressed a little too late', () => {
+    const ride = make(['plain']);
+    expect(catchAt(ride, 0, reach + help + 12)).toContainEqual({ type: 'caught', rider: 0, clean: false });
+  });
+
+  it.each([1, 8, 30])('never jerks when pressed, on day %i', (day) => {
+    for (const off of [-120, -60, -30, 0, 30, 60]) {
+      const ride = make(['plain'], undefined, { day });
+      while (ride.position + (ride.speed * numbers.brakeTime) / 2 < off) ride.update(1 / 960);
+      const { speed, position } = ride;
+      ride.press();
+      ride.update(1 / 480);
+      expect(Math.abs((ride.position - position) * 480 - speed)).toBeLessThan(speed * 0.12);
+    }
   });
 
   it('helps more on the first day', () => {
@@ -92,9 +114,9 @@ describe('pouring', () => {
   const { good } = numbers.pour;
   it.each([
     [0, 'perfect'],
-    [zone - 0.004, 'perfect'],
+    [zone + numbers.pour.late - 0.004, 'perfect'],
     [-(zone - 0.004), 'perfect'],
-    [zone + 0.004, 'good'],
+    [zone + numbers.pour.late + 0.004, 'good'],
     [-(zone + 0.004), 'good'],
     [good - 0.004, 'good'],
     [good + 0.004, 'untidy'],
@@ -198,7 +220,8 @@ describe('glasses', () => {
   it('ends the train when the shelf is empty', () => {
     const ride = make(['plain']);
     catchAt(ride, 0);
-    expect(pourTo(ride)).toContainEqual({ type: 'ended' });
+    pourTo(ride);
+    expect(run(ride, 0.3)).toContainEqual({ type: 'ended' });
   });
 });
 

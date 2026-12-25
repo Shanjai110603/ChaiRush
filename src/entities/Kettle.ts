@@ -32,10 +32,10 @@ export class Kettle extends Phaser.GameObjects.Container {
     this.setDepth(depth + 1);
   }
 
-  /** `lean` bends the ribbon the way the train moves. */
-  pour(pouring: boolean, surfaceY: number, lean: number, time: number, delta: number): void {
-    const ease = 1 - Math.exp(-delta / 45);
-    this.pot.rotation += ((pouring ? -0.32 : 0.06) - this.pot.rotation) * ease;
+  /** `tilting` tips the pot, a moment before the tea falls. `lean` bends the ribbon the way the train moves. */
+  pour(pouring: boolean, tilting: boolean, surfaceY: number, lean: number, time: number, delta: number): void {
+    const ease = 1 - Math.exp(-delta / 38);
+    this.pot.rotation += ((pouring ? -0.32 : tilting ? -0.2 : 0.06) - this.pot.rotation) * ease;
     const fall = (delta / 1000) * FALL_SPEED;
     const length = Math.max(0, surfaceY - this.y);
     if (pouring) {
