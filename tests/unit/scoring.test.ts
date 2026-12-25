@@ -40,11 +40,19 @@ describe('judgePour boundaries', () => {
 
 describe('pay and streak', () => {
   it('pays by result', () => {
-    expect(payFor('perfect')).toBe(18);
-    expect(payFor('good')).toBe(13);
-    expect(payFor('over')).toBe(4);
-    expect(payFor('spill')).toBe(0);
-    expect(payFor('short')).toBe(0);
+    expect(payFor('perfect', 'regular')).toBe(18);
+    expect(payFor('good', 'regular')).toBe(13);
+    expect(payFor('over', 'regular')).toBe(4);
+    expect(payFor('spill', 'regular')).toBe(0);
+    expect(payFor('short', 'regular')).toBe(0);
+  });
+
+  it('pays more by passenger, and only the tip for a grandmother', () => {
+    expect(payFor('perfect', 'student')).toBe(22);
+    expect(payFor('perfect', 'hurried')).toBe(32);
+    expect(payFor('over', 'hurried')).toBe(7);
+    expect(payFor('perfect', 'grandmother')).toBe(20);
+    expect(payFor('over', 'grandmother')).toBe(4);
   });
 
   it('raises, keeps or loses the streak', () => {

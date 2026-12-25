@@ -155,9 +155,9 @@ One station, grey-box art, three windows, one glass type.
 **Stop here for a human test.** Five people play with no explanation. Continue only if they pour within 10 seconds and ask for another go. If not, fix the pour first.
 
 ### Phase 2: a full train
-- [ ] Arrival, timer, signal, departure, results with stars
-- [ ] Passenger types, patience, streak and Rush
-- [ ] First-glass tutorial
+- [x] Arrival, timer, signal, departure, results with stars
+- [x] Passenger types, patience, streak and Rush
+- [x] First-glass tutorial
 
 ### Phase 3: progression
 - [ ] Coins, five upgrades, shop, visible stall growth

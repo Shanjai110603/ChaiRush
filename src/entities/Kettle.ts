@@ -11,6 +11,7 @@ export class Kettle extends Phaser.GameObjects.Container {
   private head = 0;
   private tail = 0;
   private streamX = 0;
+  private golden = false;
 
   constructor(scene: Phaser.Scene) {
     super(scene);
@@ -20,6 +21,12 @@ export class Kettle extends Phaser.GameObjects.Container {
     this.drawBody();
     this.add(this.pot);
     scene.add.existing(this);
+  }
+
+  setGolden(golden: boolean): void {
+    if (golden === this.golden) return;
+    this.golden = golden;
+    this.drawBody();
   }
 
   setLayers(depth: number): void {
@@ -59,20 +66,22 @@ export class Kettle extends Phaser.GameObjects.Container {
       left.push(new Phaser.Math.Vector2(this.streamX + sway - half, this.y + down));
       right.push(new Phaser.Math.Vector2(this.streamX + sway + half, this.y + down));
     }
-    g.fillStyle(colours.tea).fillPoints([...left, ...right.reverse()], true);
+    g.fillStyle(this.golden ? colours.goldTea : colours.tea).fillPoints([...left, ...right.reverse()], true);
     const shine = left.map((p) => new Phaser.Math.Vector2(p.x + 3, p.y));
     const shineEnd = left.map((p) => new Phaser.Math.Vector2(p.x + 7, p.y)).reverse();
-    g.fillStyle(colours.teaLight).fillPoints([...shine, ...shineEnd], true);
+    g.fillStyle(this.golden ? colours.goldTeaLight : colours.teaLight).fillPoints([...shine, ...shineEnd], true);
   }
 
   private drawBody(): void {
-    const g = this.pot;
+    const g = this.pot.clear();
+    const metal = this.golden ? colours.gold : colours.kettle;
+    const shade = this.golden ? colours.goldTea : colours.kettleShade;
     const p = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
     g.lineStyle(11, colours.ink).beginPath();
     g.arc(68, -66, 40, Math.PI * 1.08, Math.PI * 1.92).strokePath();
-    g.fillStyle(colours.kettleShade).fillPoints([p(-9, -8), p(9, 2), p(52, -8), p(44, -44)], true);
-    g.fillStyle(colours.kettle).fillEllipse(70, -36, 88, 74);
-    g.fillStyle(colours.kettleShade).fillEllipse(70, -66, 50, 14);
+    g.fillStyle(shade).fillPoints([p(-9, -8), p(9, 2), p(52, -8), p(44, -44)], true);
+    g.fillStyle(metal).fillEllipse(70, -36, 88, 74);
+    g.fillStyle(shade).fillEllipse(70, -66, 50, 14);
     g.fillStyle(colours.ink).fillCircle(70, -76, 7);
     g.fillStyle(colours.glass, 0.4).fillEllipse(54, -46, 18, 26);
   }

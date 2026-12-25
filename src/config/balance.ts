@@ -1,7 +1,7 @@
-/** Every tunable number for the pour. Levels run from 0 (empty) to 1 (brim). Times are in seconds. */
+/** Every tunable number for play. Levels run from 0 (empty) to 1 (brim). Times are in seconds. */
 export const balance = {
   pour: {
-    /** Level gained per second while pouring. */
+    /** Level gained per second while pouring into a medium glass. */
     fillRate: 0.55,
     targetMin: 0.5,
     targetMax: 0.85,
@@ -29,6 +29,32 @@ export const balance = {
     /** Time the next passenger takes to settle. */
     arriveTime: 0.2,
   },
+  rush: {
+    /** Perfects needed to start it. Good keeps the count, as it keeps the streak. */
+    perfects: 5,
+    duration: 6,
+    /** Golden chai pours this many times faster. */
+    pourSpeed: 2,
+  },
+  train: {
+    arriveTime: 1.4,
+    stayTime: 45,
+    /** The whistle blows first, then the train pulls out. */
+    whistleTime: 0.8,
+    leaveTime: 1.5,
+    /** Seconds left when the signal changes. */
+    amberAt: 15,
+    redAt: 5,
+    /** No new passengers this close to departure: they could not be served. */
+    lastCall: 2,
+  },
+  stars: {
+    /** Points per served glass. Pay is left out, so later upgrades do not make stars easier. */
+    points: { perfect: 3, good: 2, over: 1 },
+    two: 36,
+    three: 78,
+  },
+  tutorial: {
+    target: 0.7,
+  },
 } as const;
-
-export type Balance = typeof balance;

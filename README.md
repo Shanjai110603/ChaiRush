@@ -12,4 +12,9 @@ Needs Node 22.12 or later.
 | `npm run e2e` | Plays the built game in a browser, phone and desktop size |
 | `npm run build` | Production build in `dist/`, fails if over 3 MB |
 
-Pour feel is tuned in `src/config/balance.ts`.
+Pour, train, Rush and star numbers are in `src/config/balance.ts`; passengers are in `src/config/passengers.ts`.
+To see how simulated players of three skill levels do after a change:
+
+```bash
+SHOW_BALANCE=1 npx vitest run tests/unit/train.test.ts --silent=false --reporter=verbose
+```

@@ -1,4 +1,5 @@
 import { balance } from '../config/balance';
+import { passengerKinds, type PassengerType } from '../config/passengers';
 
 export type PourResult = 'perfect' | 'good' | 'short' | 'over' | 'spill';
 
@@ -17,13 +18,16 @@ export function judgePour(level: number, target: number, toppedUp: boolean): Pou
 }
 
 /** Coins for a result, tip included. */
-export function payFor(result: PourResult): number {
-  const { base, perfectTip, goodTip, overShare } = balance.pay;
+export function payFor(result: PourResult, type: PassengerType): number {
+  const { perfectTip, goodTip, overShare } = balance.pay;
+  const kind = passengerKinds[type];
+  const base = balance.pay.base * kind.pay;
+  const tip = kind.pay * kind.tip;
   switch (result) {
     case 'perfect':
-      return base + perfectTip;
+      return Math.round(base + perfectTip * tip);
     case 'good':
-      return base + goodTip;
+      return Math.round(base + goodTip * tip);
     case 'over':
       return Math.round(base * overShare);
     case 'short':

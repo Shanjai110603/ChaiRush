@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { colours } from './config/look';
 import { BASE_HEIGHT, BASE_WIDTH } from './scenes/layout';
 import { PlayScene } from './scenes/PlayScene';
+import { ResultsScene } from './scenes/ResultsScene';
 
 const FONT_WAIT = 1500;
 
@@ -33,6 +34,6 @@ void loadFont().then(() => {
       width: BASE_WIDTH,
       height: BASE_HEIGHT,
     },
-    scene: PlayScene,
+    scene: [PlayScene, ResultsScene],
   });
 });

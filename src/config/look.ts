@@ -16,7 +16,17 @@ export const colours = {
   teaLight: 0xd08a4a,
   foam: 0xf0d3a4,
   gold: 0xffd35c,
+  goldTea: 0xf2a51f,
+  goldTeaLight: 0xffd97a,
   bad: 0xffb0a0,
+  green: 0x6fd08c,
+  amber: 0xffc04d,
+  red: 0xff6b5e,
 } as const;
 
 export const FONT = '"Baloo 2", system-ui, sans-serif';
+
+/** Turns a colour number into the form text styles need. */
+export function css(colour: number): string {
+  return `#${colour.toString(16).padStart(6, '0')}`;
+}

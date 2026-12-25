@@ -3,5 +3,10 @@
   "good": "Good",
   "short": "More!",
   "over": "Too full",
-  "spill": "Oops!"
+  "spill": "Oops!",
+  "again": "Again!",
+  "blessing": "Bless you!",
+  "rush": "Golden chai!",
+  "train": "Train {n}",
+  "next": "Next train"
 }

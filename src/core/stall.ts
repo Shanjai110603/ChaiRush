@@ -1,5 +1,7 @@
 import { balance } from '../config/balance';
-import { newGlass, pourInto, type Glass } from './pour';
+import { passengerKinds, type PassengerType } from '../config/passengers';
+import { newPassenger, pickType, type Passenger } from './passengers';
+import { glassWithTarget, newGlass, pourInto, type Glass } from './pour';
 import { judgePour, nextStreak, payFor, type PourResult } from './scoring';
 
 export type WindowPhase = 'arriving' | 'waiting' | 'empty';
@@ -8,6 +10,7 @@ export interface StallWindow {
   phase: WindowPhase;
   /** Seconds left in the arriving or empty phase. */
   phaseLeft: number;
+  passenger: Passenger;
   glass: Glass;
 }
 
@@ -15,7 +18,24 @@ export type StallEvent =
   | { type: 'arrived'; column: number }
   | { type: 'pourStarted'; column: number }
   | { type: 'pourStopped'; column: number }
-  | { type: 'judged'; column: number; result: PourResult; pay: number; streak: number };
+  | { type: 'judged'; column: number; result: PourResult; pay: number; streak: number }
+  /** Patience ran out. No coins, but the streak is kept. */
+  | { type: 'gaveUp'; column: number }
+  /** A tutorial glass was overfilled and emptied again. */
+  | { type: 'retried'; column: number }
+  | { type: 'tutorialDone' }
+  | { type: 'rushStarted' }
+  | { type: 'rushEnded' };
+
+export interface StallOptions {
+  /** Train number, from 1. Decides who may turn up. */
+  train?: number;
+  /** Start with one frozen practice glass. */
+  tutorial?: boolean;
+  random?: () => number;
+}
+
+const MIDDLE = Math.floor(balance.window.count / 2);
 
 interface Hold {
   source: string;
@@ -27,9 +47,16 @@ export class Stall {
   readonly windows: StallWindow[];
   coins = 0;
   streak = 0;
+  /** Perfects collected towards the next Rush. */
+  rushCharge = 0;
+  rushLeft = 0;
+  /** True until the practice glass is served. Only the middle window is in use. */
+  tutorial: boolean;
+  /** Turned off shortly before the train leaves. */
+  refilling = true;
 
   /** Kettle position in columns. Fractional while it moves. */
-  kettle: number = Math.floor(balance.window.count / 2);
+  kettle: number = MIDDLE;
   private kettleFrom = this.kettle;
   private kettleTo = this.kettle;
   private kettleTime: number = balance.kettle.travelTime;
@@ -38,9 +65,20 @@ export class Stall {
   private holds: Hold[] = [];
   private pouring = false;
   private events: StallEvent[] = [];
+  private readonly train: number;
+  private readonly random: () => number;
+  private readonly seen = new Map<PassengerType, number>();
 
-  constructor(private readonly random: () => number = Math.random) {
+  constructor({ train = 1, tutorial = false, random = Math.random }: StallOptions = {}) {
+    this.train = train;
+    this.tutorial = tutorial;
+    this.random = random;
     this.windows = Array.from({ length: balance.window.count }, () => this.arrival());
+    if (tutorial) this.setUpTutorial();
+  }
+
+  get inRush(): boolean {
+    return this.rushLeft > 0;
   }
 
   /** The column receiving tea right now, or null. */
@@ -48,7 +86,8 @@ export class Stall {
     return this.pouring ? (this.holds[0]?.column ?? null) : null;
   }
 
-  press(source: string, column: number): void {
+  press(source: string, pressed: number): void {
+    const column = this.tutorial ? MIDDLE : pressed;
     if (!this.windows[column] || this.holds.some((hold) => hold.source === source)) return;
     this.holds.push({ source, column });
     if (this.holds.length === 1) this.sendKettle(column);
@@ -78,18 +117,46 @@ export class Stall {
     this.updateWindows(step);
     this.updateKettle(step);
     this.updatePour(step);
+    this.updateRush(step);
     const events = this.events;
     this.events = [];
     return events;
   }
 
   private arrival(): StallWindow {
-    return { phase: 'arriving', phaseLeft: balance.window.arriveTime, glass: newGlass(this.random) };
+    const type = pickType(this.train, this.seen, this.random);
+    this.seen.set(type, (this.seen.get(type) ?? 0) + 1);
+    return {
+      phase: 'arriving',
+      phaseLeft: balance.window.arriveTime,
+      passenger: newPassenger(type, this.random),
+      glass: newGlass(passengerKinds[type].glass, this.random),
+    };
+  }
+
+  private setUpTutorial(): void {
+    this.windows.forEach((window, column) => {
+      if (column !== MIDDLE) {
+        this.empty(window);
+        return;
+      }
+      window.passenger = newPassenger('regular', this.random);
+      window.glass = glassWithTarget(passengerKinds.regular.glass, balance.tutorial.target);
+    });
+  }
+
+  private empty(window: StallWindow): void {
+    window.phase = 'empty';
+    window.phaseLeft = balance.window.refillDelay;
   }
 
   private updateWindows(step: number): void {
     this.windows.forEach((window, column) => {
-      if (window.phase === 'waiting') return;
+      if (window.phase === 'waiting') {
+        this.wait(window, column, step);
+        return;
+      }
+      if (window.phase === 'empty' && (this.tutorial || !this.refilling)) return;
       window.phaseLeft -= step;
       if (window.phaseLeft > 0) return;
       if (window.phase === 'arriving') {
@@ -99,6 +166,15 @@ export class Stall {
         this.events.push({ type: 'arrived', column });
       }
     });
+  }
+
+  private wait(window: StallWindow, column: number, step: number): void {
+    if (this.tutorial || this.pouringColumn === column) return;
+    window.passenger.patienceLeft -= step;
+    if (window.passenger.patienceLeft > 0) return;
+    window.passenger.patienceLeft = 0;
+    this.empty(window);
+    this.events.push({ type: 'gaveUp', column });
   }
 
   private sendKettle(column: number): void {
@@ -121,15 +197,23 @@ export class Stall {
     if (window?.phase !== 'waiting' || this.kettleTime < balance.kettle.travelTime) return;
     if (!this.pouring) {
       this.pouring = true;
+      window.glass.golden = this.inRush;
       this.events.push({ type: 'pourStarted', column: hold.column });
     }
     pourInto(window.glass, step);
-    if (window.glass.level >= 1) {
+    const { glass } = window;
+    if (glass.level >= (glass.golden ? glass.target : 1)) {
       // Forget this finger, so the next passenger's glass does not start filling under it.
       this.stopPouring();
       this.dropActiveHold();
       this.judge(hold.column);
     }
+  }
+
+  private updateRush(step: number): void {
+    if (!this.inRush) return;
+    this.rushLeft = Math.max(0, this.rushLeft - step);
+    if (!this.inRush) this.events.push({ type: 'rushEnded' });
   }
 
   private stopPouring(): number | null {
@@ -149,16 +233,40 @@ export class Stall {
     const window = this.windows[column];
     if (!window) return;
     const { glass } = window;
-    const result = judgePour(glass.level, glass.target, glass.toppedUp);
-    const pay = payFor(result);
+    if (glass.golden) glass.level = glass.target;
+    const result = glass.golden ? 'perfect' : judgePour(glass.level, glass.target, glass.toppedUp);
+
+    if (this.tutorial && (result === 'over' || result === 'spill')) {
+      glass.level = 0;
+      this.events.push({ type: 'retried', column });
+      return;
+    }
+
+    const pay = payFor(result, window.passenger.type);
     this.coins += pay;
     this.streak = nextStreak(this.streak, result);
     if (result === 'short') {
-      glass.toppedUp = true;
+      // Practice is free: the first glass can still be Perfect.
+      glass.toppedUp = !this.tutorial;
     } else {
-      window.phase = 'empty';
-      window.phaseLeft = balance.window.refillDelay;
+      this.empty(window);
     }
     this.events.push({ type: 'judged', column, result, pay, streak: this.streak });
+    this.chargeRush(result, glass.golden);
+    if (this.tutorial && result !== 'short') {
+      this.tutorial = false;
+      this.events.push({ type: 'tutorialDone' });
+    }
+  }
+
+  private chargeRush(result: PourResult, golden: boolean): void {
+    if (this.streak === 0) this.rushCharge = 0;
+    // Golden glasses do not count, or one Rush would feed the next for ever.
+    if (result !== 'perfect' || golden) return;
+    this.rushCharge += 1;
+    if (this.rushCharge < balance.rush.perfects) return;
+    this.rushCharge = 0;
+    this.rushLeft = balance.rush.duration;
+    this.events.push({ type: 'rushStarted' });
   }
 }

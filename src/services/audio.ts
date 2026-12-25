@@ -12,7 +12,7 @@ interface PourSound {
 }
 
 /** All sound is synthesised here, so Phase 1 ships no audio files. */
-export class Audio {
+class Audio {
   private context: AudioContext | null = null;
   private master: GainNode | null = null;
   private noise: AudioBuffer | null = null;
@@ -111,6 +111,66 @@ export class Audio {
     }
   }
 
+  whistle(long: boolean): void {
+    const { context, master, noise } = this;
+    if (!context || !master || !noise) return;
+    const now = context.currentTime;
+    const length = long ? 0.9 : 0.35;
+    const gain = new GainNode(context, { gain: 0 });
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.16, now + 0.06);
+    gain.gain.setValueAtTime(0.16, now + length - 0.1);
+    gain.gain.linearRampToValueAtTime(0, now + length);
+    gain.connect(master);
+    // Three close notes and some breath make a steam whistle.
+    for (const frequency of [587, 698, 880]) {
+      const tone = new OscillatorNode(context, { type: 'triangle', frequency: frequency * 0.94 });
+      tone.frequency.setValueAtTime(frequency * 0.94, now);
+      tone.frequency.linearRampToValueAtTime(frequency, now + 0.1);
+      tone.connect(gain);
+      tone.start(now);
+      tone.stop(now + length);
+    }
+    const breath = new AudioBufferSourceNode(context, { buffer: noise });
+    const band = new BiquadFilterNode(context, { type: 'bandpass', frequency: 1800, Q: 1 });
+    breath.connect(band).connect(gain);
+    breath.start(now);
+    breath.stop(now + length);
+  }
+
+  /** Puffs of steam, getting closer together as a train leaves or further apart as it stops. */
+  chug(leaving: boolean): void {
+    const gaps = [0, 0.38, 0.7, 0.96, 1.18, 1.36];
+    const times = leaving ? gaps : gaps.map((gap) => 1.36 - gap);
+    for (const time of times) this.puff(time);
+  }
+
+  rush(): void {
+    [523.25, 659.25, 783.99, 1046.5].forEach((note, i) => this.bell(note, 0.12 + i * 0.09, 0.45));
+  }
+
+  star(index: number): void {
+    this.bell([523.25, 659.25, 880][index] ?? 523.25, 0, 0.5);
+  }
+
+  gaveUp(): void {
+    this.slide(280, 200, 0.22, 0.1);
+  }
+
+  private puff(delay: number): void {
+    const { context, master, noise } = this;
+    if (!context || !master || !noise) return;
+    const start = context.currentTime + delay;
+    const source = new AudioBufferSourceNode(context, { buffer: noise });
+    const filter = new BiquadFilterNode(context, { type: 'lowpass', frequency: 700 });
+    const gain = new GainNode(context, { gain: 0 });
+    gain.gain.setValueAtTime(0.3, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+    source.connect(filter).connect(gain).connect(master);
+    source.start(start);
+    source.stop(start + 0.2);
+  }
+
   private create(): void {
     const context = new AudioContext({ latencyHint: 'interactive' });
     this.context = context;
@@ -167,3 +227,6 @@ export class Audio {
     source.stop(now + 0.5);
   }
 }
+
+/** One for the whole game: browsers limit how many audio contexts a page may open. */
+export const sounds = new Audio();

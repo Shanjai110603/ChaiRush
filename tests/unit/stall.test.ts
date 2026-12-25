@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { balance } from '../../src/config/balance';
+import { passengerKinds } from '../../src/config/passengers';
 import { newGlass } from '../../src/core/pour';
 import { Stall, type StallEvent } from '../../src/core/stall';
 
@@ -25,8 +26,8 @@ function glassAt(stall: Stall, column: number) {
 
 describe('newGlass', () => {
   it('keeps targets in range', () => {
-    expect(newGlass(() => 0).target).toBe(balance.pour.targetMin);
-    expect(newGlass(() => 1).target).toBeCloseTo(balance.pour.targetMax);
+    expect(newGlass('medium', () => 0).target).toBe(balance.pour.targetMin);
+    expect(newGlass('medium', () => 1).target).toBeCloseTo(balance.pour.targetMax);
   });
 });
 
@@ -34,7 +35,7 @@ describe('Stall', () => {
   let stall: Stall;
 
   beforeEach(() => {
-    stall = new Stall(() => 0.5);
+    stall = new Stall({ random: () => 0.5 });
     run(stall, 0.3);
   });
 
@@ -127,5 +128,112 @@ describe('Stall', () => {
     const before = glassAt(stall, 1).level;
     stall.update(3);
     expect(glassAt(stall, 1).level - before).toBeCloseTo(balance.pour.maxStep * balance.pour.fillRate);
+  });
+
+  describe('patience', () => {
+    const patience = passengerKinds.regular.patience;
+
+    it('runs out without pay, keeps the streak, and refills the window', () => {
+      stall.streak = 3;
+      const events = run(stall, patience);
+      expect(events.filter((e) => e.type === 'gaveUp')).toHaveLength(3);
+      expect(stall).toMatchObject({ coins: 0, streak: 3 });
+      expect(run(stall, 1)).toContainEqual({ type: 'arrived', column: 0 });
+    });
+
+    it('stops while that passenger is being served', () => {
+      stall.press('a', 1);
+      run(stall, 0.2);
+      const mine = stall.windows[1]!.passenger.patienceLeft;
+      const other = stall.windows[0]!.passenger.patienceLeft;
+      run(stall, 0.3);
+      expect(stall.windows[1]!.passenger.patienceLeft).toBe(mine);
+      expect(stall.windows[0]!.passenger.patienceLeft).toBeLessThan(other);
+    });
+  });
+
+  describe('Rush', () => {
+    function perfects(count: number): StallEvent[] {
+      const events: StallEvent[] = [];
+      for (let i = 0; i < count; i++) {
+        events.push(...run(stall, 1.2));
+        stall.press('a', 0);
+        events.push(...pourTo(stall, 0, glassAt(stall, 0).target));
+        stall.release('a');
+        events.push(...stall.update(0));
+      }
+      return events;
+    }
+
+    it('starts on the fifth Perfect, not the fourth, and ends after its time', () => {
+      expect(perfects(4).some((e) => e.type === 'rushStarted')).toBe(false);
+      expect(perfects(1)).toContainEqual({ type: 'rushStarted' });
+      expect(run(stall, balance.rush.duration - 0.1).some((e) => e.type === 'rushEnded')).toBe(false);
+      expect(run(stall, 0.2)).toContainEqual({ type: 'rushEnded' });
+    });
+
+    it('makes every pour Perfect, however early or late the release', () => {
+      perfects(5);
+      stall.press('a', 1);
+      run(stall, 0.2);
+      stall.release('a');
+      expect(stall.update(0)).toContainEqual(expect.objectContaining({ column: 1, result: 'perfect' }));
+      stall.press('a', 2);
+      expect(run(stall, 2)).toContainEqual(expect.objectContaining({ column: 2, result: 'perfect' }));
+      expect(stall.rushCharge).toBe(0);
+    });
+
+    it('finishes a golden glass even if Rush ends first', () => {
+      perfects(5);
+      stall.rushLeft = 0.2;
+      stall.press('a', 1);
+      expect(run(stall, 3)).toContainEqual(expect.objectContaining({ column: 1, result: 'perfect' }));
+    });
+
+    it('loses its charge with the streak', () => {
+      perfects(3);
+      stall.press('a', 1);
+      run(stall, 3);
+      expect(stall.rushCharge).toBe(0);
+    });
+  });
+
+  describe('tutorial', () => {
+    beforeEach(() => {
+      stall = new Stall({ tutorial: true, random: () => 0.5 });
+      run(stall, 0.3);
+    });
+
+    it('offers one glass, and any press pours it', () => {
+      expect(stall.windows.map((w) => w.phase)).toEqual(['empty', 'waiting', 'empty']);
+      stall.press('a', 0);
+      run(stall, 0.3);
+      expect(stall.pouringColumn).toBe(1);
+    });
+
+    it('empties an overflowing glass and lets the player try again', () => {
+      stall.press('a', 1);
+      expect(run(stall, 3)).toContainEqual({ type: 'retried', column: 1 });
+      expect(glassAt(stall, 1).level).toBe(0);
+      expect(stall.tutorial).toBe(true);
+    });
+
+    it('has no patience limit', () => {
+      expect(run(stall, 60)).toEqual([]);
+    });
+
+    it('ends on a good glass, even after a short one, and opens the other windows', () => {
+      stall.press('a', 1);
+      pourTo(stall, 1, 0.2);
+      stall.release('a');
+      stall.press('a', 1);
+      pourTo(stall, 1, balance.tutorial.target);
+      stall.release('a');
+      const events = stall.update(0);
+      expect(events).toContainEqual(expect.objectContaining({ result: 'perfect' }));
+      expect(events).toContainEqual({ type: 'tutorialDone' });
+      run(stall, 1.3);
+      expect(stall.windows.map((w) => w.phase)).toEqual(['waiting', 'waiting', 'waiting']);
+    });
   });
 });
