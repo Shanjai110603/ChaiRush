@@ -1,36 +1,124 @@
 # Chai Rush: what to add next
 
-A proposal. Nothing here is built yet. Written 25 December 2026.
+A proposal, version 2. Nothing here is built yet. Written 25 December 2026.
 
-**In short:** the art, story and pour are strong, but the game stops asking anything new of the player after about train 13. Fix the star scoring first, give each station one pouring twist, add goals and a map, then a reason to come back after the ending.
+## The idea in one line
 
-## 1. What similar games teach
+> **The recipe is a song, and every glass you pour is a note.**
 
-How far to trust this: the store pages could not be opened from the build machine, so facts come from search results of those pages and of reviews. Figures are approximate. Nothing was copied from any game.
+A filling glass really does rise in pitch. Our game already plays that sound, and our story already hints at it: page 1 says "wait until it sings", page 6 says "I hum it when I stir". Nobody has noticed yet, because nothing depends on it. Make it the heart of the game.
 
-| Game | What it shows | Use for Chai Rush |
+- **Pour:** let go at the line and the glass rings its note. Miss, and it rings flat or sharp.
+- **Train:** a train of good pours plays that station's tune, with the passengers as the band.
+- **Story:** each recipe page returns four notes of grandfather's song. On the last train, everyone he loved is on board, and the player pours the whole song.
+
+It keeps the one-thumb rule, reuses what is built, and is easy to say to a friend.
+
+## 1. Who is close to us
+
+Store pages could not be opened from the build machine, so facts come from search results of those pages and of reviews. No game's art, text or music is copied.
+
+### Same mechanic: pour and stop
+| Game | What it does | Take | Avoid |
+|---|---|---|---|
+| [Perfect Pour](https://www.surfertoday.com/games/perfect-pour) (browser) | Golden line, 39 bars. Drips after release, faster flow the longer you hold, rising sound as a cue | The sound is already a cue players use | New places with the same pour |
+| [Happy Glass](https://apps.apple.com/us/app/happy-glass/id1425793208) | A glass that smiles when full | Objects with feelings | Many ads, repeated levels |
+| [Basin Glassharp](https://github.com/vibe-codebase/BASIN-JOVEX_Basin-Glassharp) (open source) | A quiet puzzle: tune glasses by moving water, hear a melody | Proof that tuned glasses please | It has no customers or time. We are not a puzzle |
+
+### Same idea: tea, trains, India
+| Game | What it does | How we differ |
 |---|---|---|
-| [Good Pizza, Great Pizza](https://apppricinglab.com/app/google_play/com.tapblaze.pizzabusiness) (about 4.7 stars, 100M+ downloads) | [Early versions had weak retention](https://www.wikiwand.com/en/articles/Good_Pizza,_Great_Pizza) until design, interface and money were reworked. [Chapters, rivals and odd customers](https://store.steampowered.com/app/770810) keep people | Named regulars with small stories |
-| [Cooking Fever](https://splitmetrics.com/apps/cooking-fever-restaurant-game/id714796093) (100M+ downloads) | The most repeated complaint is scarce paid gems for upgrades | Keep one currency. Never sell progress |
-| [Cooking Frenzy](https://www.levelwinner.com/cooking-frenzy-guide-tips-tricks-strategies-to-clear-levels-quickly-and-become-a-top-chef/) | Levels have varied goals (likes, dishes, money), later with a second rule such as no waste | Three small goals per train |
-| [Diner Dash](https://www.gamespot.com/reviews/diner-dash-review/1900-6171988/) | Doing like things in a row and matching colours pays more, which turns speed into planning | Matching pairs |
-| [Perfect Pour](https://www.surfertoday.com/games/perfect-pour) (browser) | The same "stop at the line" idea, stretched over 39 bars by changing the place | New glasses must change the pour, not only the view |
-| [Happy Glass](https://apps.apple.com/us/app/happy-glass/id1425793208) | Players complain about ads and repeated levels | No repeats dressed as new levels |
-| [Coffee Talk and VA-11 Hall-A](https://giantbomb.com/users/4945/articles/indie-game-of-the-week-280-coffee-talk) | Knowing a customer is a mechanic in itself | Regulars whose taste you learn |
-| [Railway Chai Wala](https://store.steampowered.com/app/3531970/Railway_Chai_Wala/) (free, Windows, about 97% positive of 118 reviews) | Station, chai and a mystery please players, on a small scale | Closest in theme. Ours differs by one-thumb play and a gentle story |
-| [Chai Tea Stall: Chaiwala Rush](https://www.coddykit.com/games/chaiwala-rush) | Also trains, Mumbai, helpers and upgrades | **Name is very close to ours.** Decide before launch, see section 8 |
+| [Railway Chai Wala](https://store.steampowered.com/app/3531970/Railway_Chai_Wala/) (free, Windows, about 97% positive of 118 reviews) | Station stall with suspense. [One site calls it psychological horror](https://railwaychaiwalagame.com/) | Warm, on phones, one thumb |
+| [Chai Tea Stall: Chaiwala Rush](https://www.coddykit.com/games/chaiwala-rush) | Trains, Mumbai, helpers, more stalls | A business game. **Its name is too close to ours**, see section 11 |
+| [Good Coffee, Great Coffee](https://www.pocketgamer.com/game-reviews/good-coffee-great-coffee) | Drinks, decorating, chapters with odd characters | [One review puts it near 3 stars on Google Play](https://newuniversity.org/?p=90151), well below the pizza game before it. A new theme on an old loop is not enough |
 
-### Open source
+### Same story: a lost recipe book
+| Game | What it does | What it means for us |
+|---|---|---|
+| **[Venba](https://www.gamesradar.com/venba-review/)** | A Tamil mother cooks from a damaged family recipe book. Much praised, [under two hours long](https://www.shacknews.com/article/136461/venba-review-score) | **The biggest overlap.** People will compare us. A recipe book alone is not our own idea. A recipe that turns out to be a song is |
+| [Cafe World, Grandma's Lost Pages](https://www.aol.com/2011/07/22/cafe-world-grandmas-lost-pages-goals-guide/) | Collect missing pages | Same lesson |
+| [The Station Between and Eatery at Ridge Station](https://store.steampowered.com/app/4702020) | Station cafés about goodbyes | Station stories are in fashion. Ours is about meeting again |
 
-| Project | Verdict |
+### Same feeling: music and food
+[Beat Burger](https://grumelkeks.itch.io/burgerbeats), [Cook To The Beat](https://apps.apple.com/app/id1464393669) and others make players tap **on the beat**. That turns away people who feel they have no rhythm. Ours is about **pitch and a line you can see**, at your own pace, so nobody has to keep time.
+
+### Lessons from games that last
+| Lesson | From |
 |---|---|
-| [echo_ramen](https://github.com/d-lowl/echo_ramen) (Phaser 3) | Game jam entry about balancing ingredients. Ideas only |
-| [burger-co](https://github.com/debone/burger-co) (Phaser 3) | Jam entry on a stock template |
-| [Hurry Curry](https://flathub.org/apps/org.metamuffin.hurrycurry.client) (Godot) | Co-operative kitchen with impatient customers. A different kind of game |
+| One thing a day, the same for everyone, shared without spoiling it. [Wordle went from 90 players to over 300,000 in two months](https://wikipedia.com/wiki/Wordle) | Wordle |
+| Characters and chapters keep people. [Early versions without polish lost them](https://www.wikiwand.com/en/articles/Good_Pizza,_Great_Pizza) | Good Pizza, Great Pizza |
+| Doing like things in a row makes speed into planning | [Diner Dash](https://www.gamespot.com/reviews/diner-dash-review/1900-6171988/) |
+| Goals that vary by level | [Cooking Frenzy](https://www.levelwinner.com/cooking-frenzy-guide-tips-tricks-strategies-to-clear-levels-quickly-and-become-a-top-chef/) |
+| Scarce paid gems are the main complaint | [Cooking Fever](https://splitmetrics.com/apps/cooking-fever-restaurant-game/id714796093) |
 
-No project found is worth building on. Ours is already further along, on Phaser 4, with tests. Check a licence before reading code for reuse.
+No open source project found is worth building on.
 
-## 2. What our own numbers say
+**How sure are we that it is unique?** Several searches found tuning puzzles and beat-tapping kitchens, but no serving game where pours are notes. That is a good sign, not proof.
+
+## 2. The singing pour
+
+### How it works
+- The line always sits at one of **five heights**, which are five notes: 0.50, 0.58, 0.66, 0.77 and 0.85. The pour slides up in pitch and reaches the note exactly at the line.
+- The five notes always sound good together, so the player may serve the three windows **in any order** and it still makes music.
+- The background tune leaves gaps that the player's pours fill.
+
+| Result | What is heard |
+|---|---|
+| Perfect | A clear bell on the note |
+| Good | The same note, a little breathy |
+| Too full or spilled | A sour slide, never harsh |
+| Streak | The band joins one by one: hand drum, flute, strings, singer's hum |
+| Rush | The whole band plays the chorus |
+
+Lose the streak and the band goes quiet, then waits to come back. Nobody is scolded: the wish to hear them again does the work.
+
+### It must work in silence
+Many people play on a bus with the sound off. The line, the Perfect band and the ring stay exactly as they are. Add a ribbon of light that waves with the tune, and passengers who sway when the band plays. **Sound may help the player, but is never needed.**
+
+### Why it might fail, and how we will know
+| Risk | Check |
+|---|---|
+| Five fixed heights become boring or too easy | Compare with today's free line heights |
+| It sounds messy | Three people listen for five minutes. Anyone who reaches for mute counts as a fail |
+| Nobody notices | Ask "what was different?" At least half should mention music |
+
+**Build a two-day trial first**, on Nilavur only. Ten people play both versions. Go on only if at least seven prefer the singing one. If not, drop it and keep the rest of this plan, which works without it.
+
+## 3. New pours, one per station
+
+All are hold and release, and all are musical ideas you can also see. Each station teaches its pour alone, then mixes in the earlier ones.
+
+| Station | Pour | How it plays | Starting numbers |
+|---|---|---|---|
+| Nilavur 1-5 | **One note** | Stop at the line | |
+| Jaipur 6-12 | **Two notes** | Two lines: spice, then milk. Stop at each | Lines at 0.50 or lower, and 0.77 or 0.85. A third of glasses. 1.5x tip |
+| Mumbai 13-20 | **Duet** | Two people side by side. Serve both within 4 seconds and the notes ring as a pair | +10 coins, about every sixth arrival |
+| Istanbul 21-28 | **Bend** | A curved glass: tea rises slowly where it is wide, fast at the waist | 0.7x to 1.4x speed. Half the glasses |
+| London 29-36 | **Echo** | One long hold fills a glass, then a second beside it. Let go once at each line | A quarter of arrivals |
+| Tokyo 37+ | **By ear** | The line fades, but its note keeps softly ringing. Match it | Visible for 1.2 seconds, zone +0.01. With sound off the line stays, faintly |
+
+Pour by ear is the moment nobody else has: by then the player has heard the five notes for thirty trains and **discovers they can do it**.
+
+## 4. Lives on the line
+
+Cafés with regulars exist, usually told through long talks. Ours tells whole lives in glances, on a passing train. Serve someone well and **they come back changed**. No choices, no talk, no reading during play.
+
+| Who | You see, over the journey |
+|---|---|
+| **The student** | Asleep over books, train 2. Exam day, 9. New doctor's coat, 23. Brings the grandmother along, 36 |
+| **Two strangers** | Seated apart, 13. Your first duet, 16. **The wedding train is theirs**, 20. A baby, 39 |
+| **The guard** | A laugh you hear before you see him, 6. Last day at work, 12. Rides as a passenger, 28 |
+| **The sailor** | Hums a tune, 14. Has forgotten the end of it, 24. You give it back, 34 |
+| **The letter writer** | Always posting a letter, 21. Holding a reply, 30. The writer and the reader meet at your stall, 38 |
+| **The busker** | Plays alone outside, 7. With a drummer, 18. Leads the band on the last train |
+
+- A miss costs nothing. They ride again on the next train until served.
+- Each visit adds a photo to the stall wall, which becomes the album.
+- This reuses the character art: the same person with new clothes.
+
+**The last train (42).** All twelve travellers and every regular ride together. One window opens at a time and each glass is the next note of the finished song. It cannot be failed: a missed note is played by the band. The ending words stay as they are, and now they are true in the player's hands: he gave the song away in pieces so that someone would have to gather everyone to hear it.
+
+## 5. What our own numbers say
 
 Simulated over 80 trains, 12 careers per skill level. Real players will differ, but the pattern is clear.
 
@@ -48,7 +136,7 @@ Simulated over 80 trains, 12 careers per skill level. Real players will differ, 
 4. **The last new thing arrives at train 41.** After that every train is the same.
 5. **Making it faster does not help.** Raising speed and cutting patience by nearly half in a test left a regular player's results the same and only hurt beginners. **Challenge must come from variety, not speed.**
 
-## 3. Balance changes (do first)
+## 6. Balance changes
 
 ### Stars that follow the train
 Work out how many points a train allows, then ask for a share of it:
@@ -72,108 +160,109 @@ Points needed for 2, 3 and gold: train 1 changes from 36, 76 to **32, 71, 91**. 
 
 | Change | Now | Proposed | Why |
 |---|---|---|---|
-| Beginner route to 3 stars | none | Goals in section 5 | Skill is one route, not the only one |
+| Beginner route to 3 stars | none | Goals in section 8 | Skill is one route, not the only one |
 | Happy tip: served in the first half of patience | none | +3 coins | Makes who you serve first matter, without punishing |
 | Perfect streak tip | none | +1 coin per Perfect in a row, up to +5 | The streak only feeds Rush today |
 | Last-second glass on red | none | Double tip | A thrilling finish |
-| Top end of difficulty | stops at train 15 | Keep. Add twists instead | Point 5 above |
+| Top end of difficulty | stops at train 15 | Keep. Add new kinds of pour instead | Point 5 above |
 
-## 4. One twist per station
+## 7. Why people will want one more train
 
-All use hold and release. Each station teaches its twist alone on its first train, then mixes in earlier ones.
+Pull, not pressure. Each point is a reason to go on that still lets people stop happily.
 
-| Station | Twist | How it plays | Starting numbers |
-|---|---|---|---|
-| Nilavur 1-5 | The line | As now | |
-| Jaipur 6-12 | **Two lines** | Stop at the first line, hold again to the second: spice, then milk | Lines at 0.35-0.45 and 0.70-0.85. Both Perfect = one Perfect with 1.5x tip. A third of glasses |
-| Mumbai 13-20 | **Pairs** | Two friends sit side by side. Serve both within 4 seconds for a bonus | +10 coins. Every sixth arrival or so |
-| Istanbul 21-28 | **Curved glass** | Tea rises slowly in the wide part, fast in the waist | 0.7x to 1.4x speed by height. Half the glasses |
-| London 29-36 | **Milk foam** | Foam rises above the tea, then settles. Read the tea under it | Settles 0.05 in 0.4 seconds. Judge after it settles |
-| Tokyo 37+ | **Quiet glass** | The line fades. Pour from memory | Visible for 1.2 seconds. Zone +0.01 to be fair. A quarter of glasses |
+| Pull | How |
+|---|---|
+| **An unfinished tune** | Results play the station's song with your missing notes left silent |
+| **A quick restart** | Next train is one tap, and moving again within three seconds |
+| **A glimpse ahead** | Results show who is on the next train as a shadow at the window |
+| **Getting better** | The gold line, then playing by ear |
+| **Surprise** | Something small and new on most trains: a visitor, a goat on the platform, rain, a shooting star |
+| **Things to finish** | 12 pages, 21 photos, 6 songs |
+| **Someone to tell** | The song of the day |
+| **A place to rest** | After five trains, Meera pours herself a glass and the stall closes for a tea break. Playing on takes one tap |
 
-Tell them apart by shape, never colour alone. Build **two lines, pairs and the curved glass** first: they are the most different from each other.
+Never: energy, gems, streaks that reset, countdown offers, sad faces for leaving, or random paid boxes.
 
-## 5. Three goals per train
+### Song of the day
+One short train, the same for everyone that day, about 45 seconds. Afterwards the player can copy a small result:
 
-Shown as pictures while the train arrives. Each is a stamp on the map. A missed goal costs nothing.
+```
+Chai Rush, song 27
+🔔🔔🎵🔔💧🔔🎵🔔  6 in tune
+```
 
-| Slot | Kind | Examples | Beginner reaches it |
+A bell is Perfect, a note is Good, a drop is a miss. No account, no server: the date picks the train. Missing a day costs nothing.
+
+## 8. Three goals per train
+
+Shown as pictures while the train arrives. A missed goal costs nothing.
+
+| Slot | Kind | Examples | Aim for beginners |
 |---|---|---|---|
 | Easy | Volume | Serve 10. Serve 2 grandmothers | 90% |
 | Medium | Care | No spills. Nobody leaves. Shoo the monkey | 60% |
-| Hard | Skill | 6 Perfects. Start Rush. One pair | 25% |
+| Hard | Music | Full band. 6 Perfects. One duet | 25% |
 
-Reward: 30, 50 and 80 coins the first time only, about 20% on top of normal pay. Collecting every stamp at a station unlocks one decoration for it.
+Reward: 30, 50 and 80 coins the first time only. These rates and rewards are guesses to check in the simulator.
 
-## 6. Levels: something new every two or three trains
+## 9. Journey
 
-Bold is new.
+Something new on most trains. Bold is a new pour.
 
 | Train | New | Train | New |
 |---|---|---|---|
-| 1 | Tutorial | 21 | **Istanbul, curved glass** |
+| 1 | Tutorial, the first note | 21 | **Bend.** Letter writer |
 | 2 | Student, page 1 | 22 | Page 7 |
-| 3 | Man in a hurry, monkey | 23-24 | **Regular: the captain** |
-| 4 | Page 2 | 25 | Night train with pairs |
-| 5 | Wedding train | 26 | Page 8 |
-| 6 | **Jaipur, two lines** | 27-28 | **Mixed: curved and two lines** |
-| 7 | Page 3 | 29 | **London, milk foam** |
-| 8-9 | **Regular: the guard** | 30 | Page 9, monsoon |
-| 10 | Night train, page 4 | 31-33 | **Regular: the letter writer** |
-| 11-12 | **Mixed: station test** | 34-36 | Page 10, mixed |
-| 13 | **Mumbai, pairs** | 37 | **Tokyo, quiet glass** |
-| 14 | Page 5 | 38 | Page 11 |
-| 15 | Monsoon train | 39-40 | **Regular: the tea master** |
-| 16-17 | **Regular: the sailor** | 41 | Page 12, ending |
-| 18 | Page 6 | 42+ | **Express mode opens** |
-| 19-20 | **Mixed, wedding** | | |
+| 3 | Man in a hurry, monkey | 23-24 | Student as doctor. Sailor again |
+| 4 | Page 2 | 25 | Night train with duets |
+| 5 | Wedding train. First full song | 26 | Page 8 |
+| 6 | **Two notes.** Guard | 27-28 | Mixed. Guard rides again |
+| 7 | Page 3, busker | 29 | **Echo** |
+| 8-9 | Student's exam day | 30 | Page 9, monsoon, a reply |
+| 10 | Night train, page 4 | 31-33 | Mixed |
+| 11-12 | Mixed. Guard's last day | 34-36 | Page 10. Sailor. Student and grandmother |
+| 13 | **Duet.** Two strangers | 37 | **By ear** |
+| 14 | Page 5, sailor | 38 | Page 11. The letter meets its reader |
+| 15 | Monsoon | 39-40 | The baby. Mixed |
+| 16-17 | The strangers' duet | 41 | Page 12 |
+| 18-19 | Page 6, busker and drummer | 42 | **The last train, the whole song** |
+| 20 | **Their** wedding train | 43+ | Endless express, song of the day |
 
-**Map.** A line of stations on the title screen. Replay any train for missing stamps, with half coins.
+A map on the title screen shows the line. Replay any train for missing goals, for half coins.
 
-## 7. Features, in order
+**After the ending, coins buy station decorations:** 30 items, about 40,000 coins in all, five per station. Each adds a sound to that station's tune as well as a look, such as wind chimes or a fountain.
 
-Effort is for the whole feature with art, text and tests: S small, M medium, L large.
+## 10. Order of work
 
-| # | Feature | Why | Effort |
+Size includes art, text and tests: S small, M medium, L large.
+
+| Step | Contents | Size | Go on if |
 |---|---|---|---|
-| 1 | Stars that follow the train | Fixes the flat middle | S |
-| 2 | Happy, streak and red-signal tips | Makes choices matter | S |
-| 3 | Two lines, pairs, curved glass | New play from the same thumb | L |
-| 4 | Goals and stamps | A second route for beginners | M |
-| 5 | Map with replay | Shows progress, gives a reason to return | M |
-| 6 | Station decorations | Something to spend on: about 40,000 coins over 30 items | M |
-| 7 | **Train of the day** | Everyone gets the same train once a day. Share a small picture of the result. No account and no server | M |
-| 8 | Named regulars (six) | Learn their taste: always serve the sailor just under the line. Three visits tell a small story | L |
-| 9 | Express mode | Endless after the ending. One more train while three stars last | S |
-| 10 | Foam and quiet glass | Finishes section 4 | M |
-| 11 | Festival trains: Pongal, Diwali, Eid, Christmas, New Year | Same rules, new look. Missing one costs nothing | M each |
+| **0** | Five-person playtest, real phones, current game online | S, needs you | People ask for another go |
+| **1** | Balance: stars, tips | S | Simulation matches section 6 |
+| **2** | **Singing pour trial** on Nilavur | S | 7 of 10 prefer it |
+| **3** | Singing pour and band everywhere, two notes, duet | L | More players reach train 13 |
+| **4** | Song of the day, results that play your tune, quick restart | M | People share it. More return next day |
+| **5** | Lives on the line, album, the last train | L | More players reach the ending |
+| **6** | Goals, map, decorations | M | |
+| **7** | Bend, echo, by ear, endless express | L | |
+| **8** | Festival trains with festival songs: Pongal, Diwali, Eid, Christmas, New Year | M each | |
 
-### Not recommended
+**If time is short,** steps 1 to 4 alone make a game people can describe in one sentence.
 
-| Idea | Why not |
+### Left out, and why
+| Idea | Why |
 |---|---|
-| Energy, gems, paid boosters | Against our rules, and the main complaint in this genre |
-| Mixing ingredients with buttons | Breaks the one-control rule, and rivals already do it |
-| Daily streaks that reset | Against our rules |
-| Online leaderboards | Needs a server, cheating control and names. Train of the day gives most of the fun |
-| Faster and faster trains | Our test shows it only hurts beginners |
+| Mixing ingredients with buttons | Breaks the one-thumb rule, and others do it well |
+| Milk foam that settles (in version 1) | Judging after release feels unfair next to a note you hit |
+| Tapping on the beat | Common, and shuts people out |
+| Online leaderboards | Needs a server and invites cheating |
+| Long conversations | Slow for this game. Glances suit a passing train |
 
-## 8. Order of work, and when to stop
+### How we measure
+[The middle mobile game keeps about 22% of players the next day, and the top quarter near 30%](https://www.gameanalytics.com/reports/2026-mobile-pc-gaming-benchmarks). Our gate of 25% is a fair stretch, more so on the web. New events, with no personal data: `daily_song` (stars), `goal_done` (train, slot), `life_moment` (who, step), and `sound` (on or off), which tells us how many players can hear the idea at all.
 
-| Step | Contents | Continue if |
-|---|---|---|
-| **0. Now** | Five-person playtest, real phones, put the current game online | People ask for another go |
-| **A. Balance** | 1 and 2 | Simulation matches section 3 |
-| **B. Variety** | 3 and 4 | More players reach train 13 than before |
-| **C. Return** | 5, 6 and 7 | More players return the next day than before |
-| **D. Heart** | 8, 9, 10, then one festival | |
-
-Do step 0 before B. Twists are the costly part, and only worth building if the plain pour is fun.
-
-**Targets.** Published 2026 figures put the [middle mobile game at about 22% next-day return, and the top quarter near 30%](https://www.gameanalytics.com/reports/2026-mobile-pc-gaming-benchmarks). Our gate of 25% is therefore a fair stretch, more so on the web, where people return less.
-
-**Two more events to measure this:** `goal_done` (train, slot) and `daily_train` (stars). No personal data.
-
-### For the owner to decide
-1. **The name.** "Chai Rush" and "Chaiwala Rush" are easy to confuse. Search the stores and the trade mark register before announcing it. A subtitle such as "Chai Rush: The Lost Recipe" helps people tell them apart, but may not settle a legal question.
-2. **Which step to start with.** Recommended: step 0 and A together.
+## 11. For the owner to decide
+1. **The name.** "Chai Rush" is close to "Chaiwala Rush", and "rush" no longer says what is special. A name about the song would stand apart, for example "Chai Rush: Song of the Stall". Check stores and the trade mark register before choosing.
+2. **Real musicians.** The trial can use built-in sounds. If it works, a few recorded instruments would lift it a lot. That costs money or a favour, and needs written permission.
+3. **When to start.** Recommended: steps 1 and 2 together, while you run step 0.
