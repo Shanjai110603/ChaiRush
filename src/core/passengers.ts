@@ -4,12 +4,15 @@ export interface Passenger {
   readonly type: PassengerType;
   /** Which face to draw. Rules ignore it. */
   readonly look: number;
+  /** Seconds they will wait in all. */
+  readonly patience: number;
   patienceLeft: number;
 }
 
-export function newPassenger(type: PassengerType, random: () => number): Passenger {
+export function newPassenger(type: PassengerType, random: () => number, patienceScale = 1): Passenger {
   const look = Math.floor(random() * REGULAR_LOOKS);
-  return { type, look, patienceLeft: passengerKinds[type].patience };
+  const patience = passengerKinds[type].patience * patienceScale;
+  return { type, look, patience, patienceLeft: patience };
 }
 
 /** Picks who comes next by weight. `seen` counts who has already ridden this train. */

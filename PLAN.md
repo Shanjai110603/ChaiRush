@@ -18,7 +18,7 @@ A one-thumb tea stall game. Hold to pour, let go at the line, serve everyone bef
 
 | Release point | Result |
 |---|---|
-| Within 0.04 of the line | Perfect: big tip, streak +1 |
+| Within the Perfect zone | Perfect: big tip, streak +1 |
 | Within 0.13 of the line | Good: normal tip, streak kept |
 | Below that range | Not served. Hold again to top up, but the best result is now Good |
 | Above that range, not overflowing | Too much: 40% pay, streak lost |
@@ -31,7 +31,18 @@ Level runs from 0 to 1. Targets fall between 0.50 and 0.85. All numbers in this 
 - An empty window refills about 0.9 seconds after a passenger is served.
 - Passenger mood shows on the face and on a shrinking bar.
 - There is no fail screen. Coins are always kept. Results give 1 to 3 stars.
-- **Rush:** five Perfects in a row start 6 seconds of golden chai, when every pour lands on the line.
+- **Rush:** Perfects in a row (three at first, five by train 15) start 6 seconds of golden chai, when every pour lands on the line.
+
+### Difficulty
+There is no difficulty menu. Every train is slightly harder until train 15, then it stays level. Numbers are in `src/config/difficulty.ts`.
+
+| | Train 1 | Train 15 |
+|---|---|---|
+| Perfect zone, either side of the line | 0.055 | 0.04 |
+| Pour speed | 0.8x | 1.2x |
+| Patience | 1.5x | 0.9x |
+| Perfects to start Rush | 3 | 5 |
+| Points for 2 and 3 stars | 36, 76 | 42, 86 |
 
 ### Passengers
 | Type | Glass | Patience | Pay | Character |

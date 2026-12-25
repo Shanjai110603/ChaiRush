@@ -335,6 +335,7 @@ export class PlayScene extends Phaser.Scene {
   private startRush(): void {
     sounds.rush();
     this.popText(this.view.width / 2, t('rush'), colours.gold, 84, this.view.spoutY - 60, 900);
+    this.popText(this.view.width / 2, t('rushHint'), colours.light, 54, this.view.spoutY + 20, 900);
     this.tweens.add({ targets: this.rushGlow, alpha: 1, duration: 200 });
   }
 
@@ -343,7 +344,7 @@ export class PlayScene extends Phaser.Scene {
     const window = this.stall.windows[column];
     if (!window) return;
     this.train.passengers[column]?.become(window.passenger.type, window.passenger.look);
-    this.glasses[column]?.reset(window.glass.size);
+    this.glasses[column]?.reset(window.glass.size, this.stall.difficulty.perfectZone);
   }
 
   private arrive(column: number): void {

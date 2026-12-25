@@ -23,7 +23,7 @@ export function seeded(seed: number): () => number {
   };
 }
 
-export function playTrain(skill: Skill, train: number, random: () => number): { run: TrainRun; gaveUp: number } {
+export function playTrain(skill: Skill, train: number, random: () => number): { run: TrainRun; gaveUp: number; rushes: number } {
   const run = new TrainRun({ train, random });
   const step = 1 / 60;
   const miss = () => skill.error * Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
@@ -31,8 +31,12 @@ export function playTrain(skill: Skill, train: number, random: () => number): { 
   let stopAt = 0;
   let rest = 0;
   let gaveUp = 0;
+  let rushes = 0;
   while (run.phase !== 'gone') {
-    gaveUp += run.update(step).filter((event) => event.type === 'gaveUp').length;
+    for (const event of run.update(step)) {
+      if (event.type === 'gaveUp') gaveUp += 1;
+      if (event.type === 'rushStarted') rushes += 1;
+    }
     const { windows } = run.stall;
     if (column >= 0) {
       const window = windows[column];
@@ -55,5 +59,5 @@ export function playTrain(skill: Skill, train: number, random: () => number): { 
     stopAt = glass.target + miss();
     run.press('bot', column);
   }
-  return { run, gaveUp };
+  return { run, gaveUp, rushes };
 }

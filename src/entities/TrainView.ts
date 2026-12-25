@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { colours } from '../config/look';
-import { passengerKinds } from '../config/passengers';
 import type { StallWindow } from '../core/stall';
 import type { Layout } from '../scenes/layout';
 import { bake } from './bake';
@@ -58,16 +57,16 @@ export class TrainView extends Phaser.GameObjects.Container {
   updatePatience(windows: readonly StallWindow[], layout: Layout, frozen: boolean, time: number): void {
     const g = this.bars.clear();
     const width = layout.windowWidth - 40;
-    const y = layout.windowTop + layout.windowHeight + 26;
+    const y = layout.windowTop + layout.windowHeight + 24;
     windows.forEach((window, column) => {
       this.passengers[column]?.idle(time, column);
       if (window.phase !== 'waiting' || frozen) return;
-      const share = Math.min(1, window.passenger.patienceLeft / passengerKinds[window.passenger.type].patience);
+      const share = Math.min(1, window.passenger.patienceLeft / window.passenger.patience);
       this.passengers[column]?.setMood(share > 0.5 ? 'waiting' : share > 0.25 ? 'worried' : 'cross');
       const left = layout.columnX(column) - width / 2;
       const colour = share > 0.5 ? colours.green : share > 0.25 ? colours.amber : colours.red;
-      g.fillStyle(colours.ink, 0.6).fillRoundedRect(left - 3, y - 3, width + 6, 20, 10);
-      if (share > 0.03) g.fillStyle(colour).fillRoundedRect(left, y, Math.max(14, width * share), 14, 7);
+      g.fillStyle(colours.ink, 0.6).fillRoundedRect(left - 3, y - 3, width + 6, 26, 13);
+      if (share > 0.03) g.fillStyle(colour).fillRoundedRect(left, y, Math.max(20, width * share), 20, 10);
     });
   }
 }

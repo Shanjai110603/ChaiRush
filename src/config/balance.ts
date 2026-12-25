@@ -5,8 +5,7 @@ export const balance = {
     fillRate: 0.55,
     targetMin: 0.5,
     targetMax: 0.85,
-    /** Distance from the line that still counts, either side, inclusive. */
-    perfectZone: 0.04,
+    /** Distance from the line that still counts, either side. The Perfect zone is in difficulty.ts. */
     goodZone: 0.13,
     /** Longest step one slow frame may add, so a stutter never causes a spill. */
     maxStep: 0.05,
@@ -29,9 +28,8 @@ export const balance = {
     /** Time the next passenger takes to settle. */
     arriveTime: 0.2,
   },
+  /** Starts after a few Perfects (see difficulty.ts). Good keeps the count, as it keeps the streak. */
   rush: {
-    /** Perfects needed to start it. Good keeps the count, as it keeps the streak. */
-    perfects: 5,
     duration: 6,
     /** Golden chai pours this many times faster. */
     pourSpeed: 2,
@@ -49,10 +47,8 @@ export const balance = {
     lastCall: 2,
   },
   stars: {
-    /** Points per served glass. Pay is left out, so later upgrades do not make stars easier. */
+    /** Points per served glass. The totals needed are in difficulty.ts. Pay is left out, so later upgrades do not make stars easier. */
     points: { perfect: 3, good: 2, over: 1 },
-    two: 36,
-    three: 78,
   },
   tutorial: {
     target: 0.7,

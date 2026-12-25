@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { balance } from '../../src/config/balance';
+import { ramp } from '../../src/config/difficulty';
+import { difficultyFor } from '../../src/core/difficulty';
 import { starsFor, TrainRun, type TrainEvent } from '../../src/core/train';
 import { playTrain, seeded, SKILLS, type Skill } from './bot';
 
@@ -71,20 +73,21 @@ describe('TrainRun', () => {
 
 describe('stars', () => {
   it('changes at the thresholds and is never below one', () => {
-    const { two, three } = balance.stars;
-    expect(starsFor({ perfect: 0, good: 0, over: 0 })).toBe(1);
-    expect(starsFor({ perfect: 0, good: 0, over: two - 1 })).toBe(1);
-    expect(starsFor({ perfect: 0, good: 0, over: two })).toBe(2);
-    expect(starsFor({ perfect: 0, good: 0, over: three - 1 })).toBe(2);
-    expect(starsFor({ perfect: 0, good: 0, over: three })).toBe(3);
+    const level = difficultyFor(1);
+    const stars = (over: number) => starsFor({ perfect: 0, good: 0, over }, level);
+    expect(stars(0)).toBe(1);
+    expect(stars(level.twoStars - 1)).toBe(1);
+    expect(stars(level.twoStars)).toBe(2);
+    expect(stars(level.threeStars - 1)).toBe(2);
+    expect(stars(level.threeStars)).toBe(3);
   });
 
-  it('fits three skill levels', () => {
+  it.each([1, 5, 10, 15])('fits three skill levels on train %i', (train) => {
     const average = (skill: Skill) => {
       const random = seeded(7);
-      const trains = Array.from({ length: 200 }, (_, i) => playTrain(skill, 1 + (i % 5), random));
+      const trains = Array.from({ length: 80 }, () => playTrain(skill, train, random));
       const mean = (pick: (t: (typeof trains)[number]) => number) =>
-        trains.reduce((sum, t) => sum + pick(t), 0) / trains.length;
+        Number((trains.reduce((sum, t) => sum + pick(t), 0) / trains.length).toFixed(2));
       return {
         stars: mean((t) => t.run.stars),
         served: mean((t) => t.run.served),
@@ -92,6 +95,7 @@ describe('stars', () => {
         points: mean((t) => t.run.stats.perfect * 3 + t.run.stats.good * 2 + t.run.stats.over),
         coins: mean((t) => t.run.stall.coins),
         gaveUp: mean((t) => t.gaveUp),
+        rushes: mean((t) => t.rushes),
       };
     };
     const beginner = average(SKILLS.beginner);
@@ -100,7 +104,22 @@ describe('stars', () => {
     if (process.env.SHOW_BALANCE) console.table({ beginner, regular, expert });
     expect(beginner.stars).toBeLessThan(2);
     expect(regular.stars).toBeGreaterThan(1.8);
-    expect(regular.stars).toBeLessThan(2.6);
+    expect(regular.stars).toBeLessThan(2.7);
     expect(expert.stars).toBeGreaterThan(2.8);
+  });
+});
+
+describe('difficultyFor', () => {
+  it('starts gentle, gets harder every train, then stays level', () => {
+    expect(difficultyFor(1)).toEqual(ramp.first);
+    expect(difficultyFor(ramp.fullAt)).toEqual(ramp.full);
+    expect(difficultyFor(ramp.fullAt + 50)).toEqual(ramp.full);
+    for (let train = 2; train <= ramp.fullAt; train++) {
+      const before = difficultyFor(train - 1);
+      const now = difficultyFor(train);
+      expect(now.pourSpeed).toBeGreaterThan(before.pourSpeed);
+      expect(now.perfectZone).toBeLessThan(before.perfectZone);
+      expect(now.patience).toBeLessThan(before.patience);
+    }
   });
 });

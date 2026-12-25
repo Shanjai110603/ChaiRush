@@ -22,7 +22,7 @@ export function glassWithTarget(size: GlassSize, target: number): Glass {
 }
 
 /** Adds tea for one step. Stops at the brim, or at the line for golden chai. */
-export function pourInto(glass: Glass, seconds: number): void {
+export function pourInto(glass: Glass, seconds: number, speed = 1): void {
   const rate = balance.pour.fillRate * glassSizes[glass.size].rate * (glass.golden ? balance.rush.pourSpeed : 1);
-  glass.level = Math.min(glass.golden ? glass.target : 1, glass.level + seconds * rate);
+  glass.level = Math.min(glass.golden ? glass.target : 1, glass.level + seconds * speed * rate);
 }

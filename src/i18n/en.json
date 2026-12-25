@@ -7,6 +7,9 @@
   "again": "Again!",
   "blessing": "Bless you!",
   "rush": "Golden chai!",
+  "rushHint": "Just hold!",
+  "hold": "Hold",
+  "letGo": "Let go!",
   "train": "Train {n}",
   "next": "Next train"
 }

@@ -1,4 +1,5 @@
 import { balance } from '../config/balance';
+import type { Difficulty } from '../config/difficulty';
 import { Stall, type StallEvent, type StallOptions } from './stall';
 
 export type TrainPhase = 'arriving' | 'stopped' | 'whistling' | 'leaving' | 'gone';
@@ -35,7 +36,7 @@ export class TrainRun {
   }
 
   get stars(): 1 | 2 | 3 {
-    return starsFor(this.stats);
+    return starsFor(this.stats, this.stall.difficulty);
   }
 
   press(source: string, column: number): void {
@@ -89,9 +90,9 @@ export class TrainRun {
 }
 
 /** Every train earns at least one star. */
-export function starsFor(stats: TrainStats): 1 | 2 | 3 {
-  const { points, two, three } = balance.stars;
+export function starsFor(stats: TrainStats, { twoStars, threeStars }: Difficulty): 1 | 2 | 3 {
+  const { points } = balance.stars;
   const total = stats.perfect * points.perfect + stats.good * points.good + stats.over * points.over;
-  if (total >= three) return 3;
-  return total >= two ? 2 : 1;
+  if (total >= threeStars) return 3;
+  return total >= twoStars ? 2 : 1;
 }

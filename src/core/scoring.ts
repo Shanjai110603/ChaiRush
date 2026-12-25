@@ -7,8 +7,8 @@ export type PourResult = 'perfect' | 'good' | 'short' | 'over' | 'spill';
 const EPSILON = 1e-9;
 
 /** Judges a glass at the moment the player lets go. */
-export function judgePour(level: number, target: number, toppedUp: boolean): PourResult {
-  const { perfectZone, goodZone } = balance.pour;
+export function judgePour(level: number, target: number, toppedUp: boolean, perfectZone: number): PourResult {
+  const { goodZone } = balance.pour;
   if (level >= 1 - EPSILON) return 'spill';
   const offset = level - target;
   if (offset < -goodZone - EPSILON) return 'short';

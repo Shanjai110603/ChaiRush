@@ -59,7 +59,7 @@ class Audio {
     source.connect(body).connect(gain);
     source.connect(ring).connect(ringGain).connect(gain);
     gain.connect(master);
-    gain.gain.setTargetAtTime(0.55, context.currentTime, 0.03);
+    gain.gain.setTargetAtTime(0.38, context.currentTime, 0.04);
     source.start(0, Math.random());
     this.pour = {
       gain,
@@ -77,7 +77,7 @@ class Audio {
   setPourLevel(level: number): void {
     if (!this.pour || !this.context) return;
     const now = this.context.currentTime;
-    this.pour.body.frequency.setTargetAtTime(600 + level * 1300, now, 0.02);
+    this.pour.body.frequency.setTargetAtTime(420 + level * 900, now, 0.02);
     this.pour.ring.frequency.setTargetAtTime(320 * 2 ** (level * 2), now, 0.02);
   }
 
@@ -118,8 +118,8 @@ class Audio {
     const length = long ? 0.9 : 0.35;
     const gain = new GainNode(context, { gain: 0 });
     gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.16, now + 0.06);
-    gain.gain.setValueAtTime(0.16, now + length - 0.1);
+    gain.gain.linearRampToValueAtTime(0.1, now + 0.08);
+    gain.gain.setValueAtTime(0.1, now + length - 0.1);
     gain.gain.linearRampToValueAtTime(0, now + length);
     gain.connect(master);
     // Three close notes and some breath make a steam whistle.

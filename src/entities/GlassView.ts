@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { balance } from '../config/balance';
 import { colours } from '../config/look';
 import type { Glass } from '../core/pour';
 import { glassSizes, type GlassSize } from '../config/passengers';
@@ -21,6 +20,7 @@ export class GlassView extends Phaser.GameObjects.Container {
   private readonly front: Phaser.GameObjects.Graphics;
   private readonly back: Phaser.GameObjects.Graphics;
   private size: GlassSize = 'medium';
+  private perfectZone = 0;
   private shown = 0;
   private ripple = 0;
   private foam = 0;
@@ -34,8 +34,9 @@ export class GlassView extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
-  reset(size: GlassSize): void {
+  reset(size: GlassSize, perfectZone: number): void {
     this.size = size;
+    this.perfectZone = perfectZone;
     this.back.clear().fillStyle(colours.glass, 0.16).fillPoints(this.outline(), true);
     this.shown = 0;
     this.ripple = 0;
@@ -98,10 +99,11 @@ export class GlassView extends Phaser.GameObjects.Container {
 
     // The line grows and turns gold inside the Perfect zone: size as well as colour.
     const near =
-      glass.golden || (Math.abs(glass.level - glass.target) <= balance.pour.perfectZone && !glass.toppedUp);
+      glass.golden || (Math.abs(glass.level - glass.target) <= this.perfectZone && !glass.toppedUp);
     const y = levelToY(this.size, glass.target);
+    if (!glass.toppedUp) this.drawZone(g, glass.target, near);
     const half = halfWidth(glass.target);
-    const thick = near ? 11 + Math.sin(time / 40) * 2 : 6;
+    const thick = near ? 9 + Math.sin(time / 40) * 2 : 5;
     const reach = half + (near ? 12 : 6);
     const colour = near ? colours.gold : colours.light;
     g.fillStyle(colours.ink, 0.55).fillRect(-reach - 2, y - thick / 2 - 2, reach * 2 + 4, thick + 4);
@@ -110,5 +112,18 @@ export class GlassView extends Phaser.GameObjects.Container {
       const tip = side * reach;
       g.fillStyle(colour).fillTriangle(tip, y, tip + side * 18, y - 13, tip + side * 18, y + 13);
     }
+  }
+
+  /** The strip where letting go is Perfect. */
+  private drawZone(g: Phaser.GameObjects.Graphics, target: number, near: boolean): void {
+    const low = target - this.perfectZone;
+    const high = target + this.perfectZone;
+    const strip = [
+      new Phaser.Math.Vector2(-halfWidth(low), levelToY(this.size, low)),
+      new Phaser.Math.Vector2(-halfWidth(high), levelToY(this.size, high)),
+      new Phaser.Math.Vector2(halfWidth(high), levelToY(this.size, high)),
+      new Phaser.Math.Vector2(halfWidth(low), levelToY(this.size, low)),
+    ];
+    g.fillStyle(colours.gold, near ? 0.5 : 0.28).fillPoints(strip, true);
   }
 }

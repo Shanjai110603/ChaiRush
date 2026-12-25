@@ -129,10 +129,13 @@ test('an overflow spills, and losing focus stops without judging', async ({ page
   expect(await state(page)).toMatchObject({ coins: 0, good: 0, over: 0 });
 });
 
-test('five Perfects start Rush', async ({ page }, info) => {
+test('enough Perfects start Rush', async ({ page }, info) => {
   await open(page, '/?canvas');
   await skipTutorial(page);
-  await page.evaluate(() => (window.chaiRush!.run.stall.rushCharge = 4));
+  await page.evaluate(() => {
+    const { stall } = window.chaiRush!.run;
+    stall.rushCharge = stall.difficulty.rushPerfects - 1;
+  });
   await pour(page, 0, -0.01);
   await page.waitForFunction(() => window.chaiRush!.run.stall.inRush);
   await page.waitForTimeout(250);

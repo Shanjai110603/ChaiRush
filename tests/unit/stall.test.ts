@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { balance } from '../../src/config/balance';
 import { passengerKinds } from '../../src/config/passengers';
+import { ramp } from '../../src/config/difficulty';
 import { newGlass } from '../../src/core/pour';
 import { Stall, type StallEvent } from '../../src/core/stall';
 
@@ -127,11 +128,11 @@ describe('Stall', () => {
     run(stall, 0.1);
     const before = glassAt(stall, 1).level;
     stall.update(3);
-    expect(glassAt(stall, 1).level - before).toBeCloseTo(balance.pour.maxStep * balance.pour.fillRate);
+    expect(glassAt(stall, 1).level - before).toBeCloseTo(balance.pour.maxStep * balance.pour.fillRate * ramp.first.pourSpeed);
   });
 
   describe('patience', () => {
-    const patience = passengerKinds.regular.patience;
+    const patience = passengerKinds.regular.patience * ramp.first.patience;
 
     it('runs out without pay, keeps the streak, and refills the window', () => {
       stall.streak = 3;
@@ -165,15 +166,15 @@ describe('Stall', () => {
       return events;
     }
 
-    it('starts on the fifth Perfect, not the fourth, and ends after its time', () => {
-      expect(perfects(4).some((e) => e.type === 'rushStarted')).toBe(false);
+    it('starts on the last Perfect needed, not before, and ends after its time', () => {
+      expect(perfects(ramp.first.rushPerfects - 1).some((e) => e.type === 'rushStarted')).toBe(false);
       expect(perfects(1)).toContainEqual({ type: 'rushStarted' });
       expect(run(stall, balance.rush.duration - 0.1).some((e) => e.type === 'rushEnded')).toBe(false);
       expect(run(stall, 0.2)).toContainEqual({ type: 'rushEnded' });
     });
 
     it('makes every pour Perfect, however early or late the release', () => {
-      perfects(5);
+      perfects(ramp.first.rushPerfects);
       stall.press('a', 1);
       run(stall, 0.2);
       stall.release('a');
@@ -184,14 +185,14 @@ describe('Stall', () => {
     });
 
     it('finishes a golden glass even if Rush ends first', () => {
-      perfects(5);
+      perfects(ramp.first.rushPerfects);
       stall.rushLeft = 0.2;
       stall.press('a', 1);
       expect(run(stall, 3)).toContainEqual(expect.objectContaining({ column: 1, result: 'perfect' }));
     });
 
     it('loses its charge with the streak', () => {
-      perfects(3);
+      perfects(ramp.first.rushPerfects - 1);
       stall.press('a', 1);
       run(stall, 3);
       expect(stall.rushCharge).toBe(0);

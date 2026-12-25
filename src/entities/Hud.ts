@@ -63,19 +63,19 @@ export class Hud extends Phaser.GameObjects.Container {
   private drawSignal(run: TrainRun, time: number): void {
     const g = this.signal.clear();
     const current = run.signal;
-    g.fillStyle(colours.ink, 0.8).fillRoundedRect(-66, -30, 132, 44, 22);
+    g.fillStyle(colours.ink, 0.8).fillRoundedRect(-66, -34, 132, 46, 23);
     LAMPS.forEach(({ signal, colour }, i) => {
       const x = (i - 1) * 40;
       const lit = signal === current;
       const blink = signal === 'red' && run.phase === 'stopped' && !this.calm && Math.floor(time / 250) % 2 === 1;
-      g.fillStyle(lit && !blink ? colour : colours.train).fillCircle(x, -8, lit ? 16 : 10);
+      g.fillStyle(lit && !blink ? colour : colours.train).fillCircle(x, -11, lit ? 16 : 10);
     });
     const share = run.timeLeft / balance.train.stayTime;
-    g.fillStyle(colours.ink, 0.6).fillRoundedRect(-66, 20, 132, 14, 7);
-    if (share > 0.02) g.fillStyle(colours.light).fillRoundedRect(-63, 23, Math.max(8, 126 * share), 8, 4);
+    g.fillStyle(colours.ink, 0.6).fillRoundedRect(-66, 17, 132, 22, 11);
+    if (share > 0.02) g.fillStyle(colours.light).fillRoundedRect(-62, 21, Math.max(14, 124 * share), 14, 7);
   }
 
-  /** Five cups fill with each Perfect. During Rush they become a bar that runs down. */
+  /** A cup fills with each Perfect. During Rush they become a bar that runs down. */
   private drawRush(run: TrainRun): void {
     const g = this.rush.clear();
     const { stall } = run;
@@ -85,8 +85,9 @@ export class Hud extends Phaser.GameObjects.Container {
       g.fillStyle(colours.gold).fillRoundedRect(-79, -9, Math.max(18, 158 * share), 18, 9);
       return;
     }
-    for (let i = 0; i < balance.rush.perfects; i++) {
-      const x = (i - (balance.rush.perfects - 1) / 2) * 34;
+    const needed = stall.difficulty.rushPerfects;
+    for (let i = 0; i < needed; i++) {
+      const x = (i - (needed - 1) / 2) * 34;
       const cup = points([x - 11, -14], [x - 7, 14], [x + 7, 14], [x + 11, -14]);
       const full = i < stall.rushCharge;
       g.fillStyle(full ? colours.gold : colours.ink, full ? 1 : 0.35).fillPoints(cup, true);
