@@ -1,139 +1,148 @@
 # The rebuild
 
-A proposal. Nothing here is built yet. Written 25 December 2026.
+A proposal, version 2. Nothing here is built yet. Written 25 December 2026.
 If you choose it, it replaces the play, story and journey parts of `ROADMAP.md`.
 
 ## The promise
 
-> **The express no longer stops at your village. So you pour tea good enough to stop a train.**
->
-> **Hold: the train slows, and you pour. Let go: it rolls on.**
+> **In the morning you fill glasses for a train that will not stop.**
+> **In the evening the glasses come home, with something inside.**
+> **One glass left years ago, and has not come back.**
 
-One thumb drives the kettle *and* the train.
+One thumb. **Hold: the train slows, and you pour. Let go: it rolls on.**
 
-## 1. Why the core has to change
+## 1. The test for unique
 
-The game today is pretty and polished, but its action is "stop at the line", three glasses at a time. Other games have that. Music, stories and stations on top make it nicer, not different. If you removed our art, it would feel like a game people have already played.
+An idea stays only if it passes all three. "New theme on a known game" fails.
 
-In the rebuild, the action itself is new. And the action *is* the story: every glass you pour holds the train back a moment longer.
+1. **Say it in one breath.** A friend should answer "wait, what?"
+2. **Take away the art.** With plain boxes, it must still not feel like another game.
+3. **Swap the story.** If another story fits the same play just as well, the two are not truly joined.
 
-I looked for a game that joins these two and found none. The nearest were [a tea conductor game](https://vgtimes.com/game-reviews/178394-going-my-way-review.html) played in first person, and [Railway Chai Wala](https://store.steampowered.com/app/3531970/Railway_Chai_Wala/), a story about a station stall. That is a good sign, not proof.
+| Idea so far | 1 | 2 | 3 |
+|---|---|---|---|
+| Today's game: stop at the line, lost recipe book | no | no | no |
+| Pours are musical notes | yes | partly | no |
+| One thumb stops the train and pours | yes | yes | partly |
+| **...and every glass must come home** | **yes** | **yes** | **yes** |
 
-## 2. How it plays
+What was searched for and not found: a game where holding both brakes and pours, or where the things you give out return changed. Near ones: [a first-person tea conductor](https://vgtimes.com/game-reviews/178394-going-my-way-review.html), [a station stall thriller](https://store.steampowered.com/app/3531970/Railway_Chai_Wala/), and [Venba](https://www.gamesradar.com/venba-review/) for a family story told through food. A good sign, not proof.
 
-A long train rolls past the stall. Passengers lean out, holding their glasses.
+## 2. The story
 
-1. **Hold** as a glass comes under the spout. The train brakes, the kettle tips, tea falls.
-2. **Let go** at the line. The glass is served, and the train gathers speed.
-3. The next glass is already coming.
+Real chai stalls [wash their glasses and use them again](https://qz.com/an-innovative-washing-machine-is-bringing-glass-cups-an-1851088597). A glass on a train is a small act of trust.
 
-That gives **two moments of skill in every press**: *when you catch* and *when you let go*. Today there is one.
+Grandfather's shelf has twelve hooks. Eleven hold glasses. **The twelfth has been empty since the morning Meera's mother left on the train.** She took a blue glass and called from the window that she would bring it back. Then the express stopped stopping at Nilavur.
 
-| | Caught well | Caught a little off |
-|---|---|---|
-| **Let go at the line** | **Perfect.** Clear note, steam up | Good. Tea kisses the rim |
-| **Let go a little off** | Good | Untidy. They laugh, you laugh |
+He never took down the hook. Meera is old enough now to light the stove.
 
-- **No clock and no bar of patience.** The train is as long as it is. When the last carriage passes, it is over.
-- **You set the pace.** Take your time over each glass and you will finish. Chase speed and you fly.
-- **Missed someone?** They wave, and ride again on another train. Nobody fails.
+**The player learns this without being told.** It is all in things you can see:
 
-### Why this should be fun
-- **Weight.** Braking a train with a thumb should feel wonderful: wheels squeal, lamps swing, tea sways.
-- **Rhythm without rules.** Hold, go, hold, go. The player finds the beat by playing.
-- **Always looking ahead.** The next three windows are in sight. Plan, or panic.
-- **Easy, then deep.** A child can do it at once. Section 3 is for the hundredth train.
-
-## 3. Depth, from the same thumb
-
-None of these is taught in words. Each comes out of the same rule.
-
-| Technique | How | Why it feels clever |
-|---|---|---|
-| **The nudge** | A quick tap lets the train creep, or stops it for a hair | Fix a bad catch |
-| **The roll** | Hold early, and pour while the train is still slowing | One stream fills a whole tray of little glasses as they pass |
-| **The skip** | Do not press | Let the sleeper sleep. Let the train gather speed for what is next |
-| **The glide** | Good catches build steam, so the train runs faster between glasses | Harder to catch, worth more |
-| **The long pour** | Let go and catch the neighbour before the stream breaks | Two glasses, one ribbon of tea |
-
-**Golden steam** replaces Rush: ten clean catches and the whistle blows by itself. For one carriage the train runs at full speed and every catch snaps into place. The player feels like a master, for a few seconds.
-
-## 4. The train is a song
-
-Windows come past in a fixed order, so **every train can carry a real tune**. The kettle is the needle, the train is the record.
-
-- Each glass is a note. The height of the line is its pitch, because filling a glass truly raises its sound.
-- Each carriage is a phrase. Wheels keep the beat, and speed up as you do.
-- Miss a glass and there is a gap in the tune. You will want to hear it whole.
-- It is still fully playable in silence. Nothing depends on sound.
-
-This solves the weak point of the earlier singing idea, where three windows served in any order could never play a real melody.
-
-## 5. The story
-
-Grandfather's stall fed every train that stopped at Nilavur. Then the express lost its stop there. This [really happens to small stations](https://www.thebridgechronicle.com/amp/story/news/passengers-demand-resumption-of-express-train-halts-at-bhigwan-railway-station). The platform went quiet, and so did he.
-
-Meera lights the stove anyway. The first train does not even slow down. She holds up a glass.
-
-| Part | What changes on screen |
+| When | What you notice |
 |---|---|
-| **1. Passing** | The train barely slows. One window in five is open |
-| **2. Noticed** | More windows open. Someone calls her name |
-| **3. Known** | Passengers bring friends. The driver waves. Grandfather comes to sit on the bench |
-| **4. Loved** | The whole train leans out. Lights on the platform again |
-| **5. The stop** | The last train. You hold, and pour, and let go. **The train does not move.** It has stopped by itself. Everyone steps down, and someone pours *you* a glass |
+| Day 1 | One hook is empty. Grandfather polishes it anyway |
+| Early | He looks at every evening train, then goes in |
+| A gift in a glass | A photograph: a young woman, a blue glass |
+| Later | A passenger holds up a blue glass. It is not the one. He sits down slowly |
+| Later still | A letter in a glass: "I saw it once, far north" |
+| Near the end | Passengers start asking *you* about it. They have been looking too |
 
-The last scene turns the game's own rule into its ending. No text is needed.
+**The last evening.** The blue glass is on the train. You see it far off, passed from window to window, hand to hand, **by every person you ever served**. The student. The two strangers. The guard. You hold, and the train slows. You catch it.
 
-The recipe pages go, since [Venba](https://www.gamesradar.com/venba-review/) tells that kind of story very well already. In their place, passengers leave small things on the counter: a ticket, a feather, a photograph. Each is a memory of him.
+You let go, and **the train does not move.** Someone has pulled the chain. At the last door, a woman stands with nothing in her hands.
 
-**The six places** stay as six forgotten stations, each with a friend he taught to make tea.
+The rule you have used a thousand times breaks once, and that is the ending. No words needed.
 
-## 6. Every station changes the ride
+**Why this is ours:** nobody else's kindness-to-strangers story is also the rulebook. You are kind to people you see for two seconds, and that is what brings her home.
 
-| Station | What is new | Same thumb, new problem |
+## 3. A day
+
+Each day is one morning train and one evening train. About two minutes.
+
+### Morning: fill
+The train rolls in from the right. Passengers lean out. **Hold** to catch a window and pour, **let go** at the line. There are two skills in every press: when you catch, and when you let go.
+
+There is no clock and no angry bar. **The day lasts as many glasses as you have on the shelf.**
+
+### Evening: gather
+The train comes back **the other way**, with the same people in reverse order. The sky is orange. They hold out your empty glasses. The thumb is the same, turned round: **hold** to slow the train and reach, **let go** as the hands meet.
+
+It is shorter and calmer. The question is no longer "can I?" but **"what is in it?"**
+
+| Inside a glass | Means |
+|---|---|
+| Nothing | Thank you |
+| Coins | A tip |
+| A flower, a ticket, a drawing | A small thing for the shelf |
+| Another glass, tucked inside | **A new glass from far away** |
+| A folded note | A piece of the story |
+
+Pour well in the morning and more comes back in the evening. Miss a hand and that glass rides home another day. **Nothing is ever lost for good, except the one.**
+
+This is what makes people play one more day: every morning you send out twelve small questions, and in the evening they are answered.
+
+## 4. The puzzle hidden in it
+
+This is what turns a nice toy into a game people think about.
+
+You can see **the next three windows**, and **the next three glasses** on the shelf. Glasses go out in order. People come in order. Your one choice is **pour, or let them pass**.
+
+- Each person holds up their hands in the shape of the glass they would love.
+- Right glass, right person: **"Just right."** It is sure to come back that evening with something in it.
+- Wrong glass: still a good cup of tea. Nobody minds.
+- Let someone pass, and the next glass waits for the next person. But the train picks up speed.
+
+So a run of six windows becomes a real question: *give the tall glass to the student now, or let the guard go by and keep the little one for the grandmother?* Two lines, one thumb, a train that will not wait.
+
+**In the evening you hang the glasses back in the order you choose.** That is tomorrow's plan, and it takes ten seconds.
+
+## 5. Glasses are the characters you collect
+
+No levels, no upgrade numbers. **Each glass pours differently**, and has a name, a chip, and a list of places it has been.
+
+| Glass | Comes from | How it pours |
 |---|---|---|
-| Nilavur | The catch and the pour | |
-| Jaipur | **Two layers.** Spice, then milk | Stop at two lines without losing the train |
-| Mumbai | **Trays** of small cutting-chai glasses | Pour on the roll |
-| Istanbul | **Curved glasses** | Tea climbs slowly, then suddenly |
-| London | **Rough track.** The whole train sways | Catch on the swing |
-| Tokyo | **Tunnels.** Lamps go out for a few windows | Pour by sound, and by the glow of the tea |
+| Grandfather's plain glass | The shelf | Simple |
+| Cutting glass, always in fours | A Mumbai office crew | Pour while the train still rolls, one stream across all four |
+| Two-line glass | Jaipur | Spice to the first line, milk to the second |
+| Curved glass | An Istanbul captain | Slow in the belly, quick at the waist |
+| Heavy mug | London | Fills slowly. The train has almost stopped before it is done |
+| Dark bowl | A Tokyo tea master | You cannot see the tea. Listen, and watch the steam |
+| Clay cup | The village potter | Goes out once and never returns. Big thanks. He makes two a day |
+| The cracked one | Grandfather | Drips. Always comes back first |
 
-**People change it too.** The sleeper: leave him be. The man in a hurry: his window is closing. The grandmother: a small glass, a big blessing. The guard: serve him well and he adds a carriage. The monkey: roll past quickly, or lose a biscuit.
+The far places now make sense. **The stall never leaves Nilavur. Its glasses do.** When one comes home from Tokyo, you see a postcard of where it went, using the scenes already drawn.
 
-## 7. You build tomorrow's train
+After forty days your shelf is unlike anyone else's.
 
-After each train, pick **one of two carriages** to join the next. This is the reason to play again.
+## 6. What else changes the ride
 
-| Carriage | Brings | Costs |
-|---|---|---|
-| Wedding | Double tips, drums | Glasses close together |
-| Sleeper | Calm, long gaps, strings | Half are asleep |
-| Students | Many tall glasses, a loud chorus | Fast |
-| Post | A gift from a far station | Only two people |
-| Market | Trays | Goats |
-| Musicians | Every note counts double | A line with no gaps |
+| Thing | What it does |
+|---|---|
+| **Seasons** | Mist hides the next window. Rain fills glasses a little. Festival lights. Harvest wind sways the train |
+| **People who come back changed** | The student sleeps, passes, returns as a doctor. Two strangers you served side by side share a window later |
+| **The sleeper** | Do not pour. Let him be |
+| **The guard** | Serve him well and he slows the last carriage for you |
+| **The monkey** | Takes a glass in the morning, and is wearing it as a hat in the evening |
+| **Grandfather** | Begins on his bench. As more glasses come home he stands, then washes, then pours beside you |
 
-Your train is your own, and so is its tune. A train of ten carriages you chose, played cleanly, is something to show a friend.
+**Techniques nobody teaches you:** nudge the train with a tap. Pour while it still rolls. Let a string of people pass to gather speed. Catch a neighbour before the ribbon of tea breaks.
 
-**People return.** The student in your third carriage is a doctor twenty trains later. Two strangers in neighbouring windows ride in the wedding carriage one day.
+**Music.** People come in order, so the morning train can carry a tune: each glass is a note, its height is the pitch. **In the evening the same people return in reverse, and answer it.** Gaps are where you missed someone. It all works in silence too.
 
-## 8. Ways to play
+## 7. Ways to play
 
-| Mode | What | Length |
-|---|---|---|
-| **The journey** | The story, about 40 trains | 60 to 90 seconds each |
-| **Today's train** | The same for everyone. Copy your result to share | 60 seconds |
-| **The night mail** | After the ending. Carriages without end, a little faster each time | As long as you last |
+| Mode | What |
+|---|---|
+| **The story** | About 40 days, then the last evening |
+| **Today's train** | Same people and same glasses for everyone. Share how many came home: `🥛🥛🌼🥛·✉️ 5 home` |
+| **After the ending** | The train stops now. The days go on, with everyone on the platform |
 
-Results share as a small train: 🚂🟨🟨🟩⬜🟨🟨. No account and no server.
+**Send a glass to a friend** (later, if people love it). A link holds one of your glasses, with a drawing inside chosen from a set. When they play, it comes on their evening train. They can send it home. It needs no account and carries no typed text.
 
-Upgrades stay, but change the feel, not only numbers: better brakes, a longer spout, a second small kettle for Ravi, a bell that wakes sleepers. The stall and the *platform* grow: a bench, a lamp, a garden, people waiting.
+**Never:** energy, gems, forced ads, streaks that reset, or guilt. Sadness belongs to the story, never to a player who stops.
 
-**Never:** energy, gems, forced ads, streaks that reset, or guilt.
-
-## 9. How it must feel
+## 8. How it must feel
 
 Half the work is here. This list is the difference between good and loved.
 
@@ -149,9 +158,12 @@ Half the work is here. This list is the difference between good and loved.
 
 Catching must answer the thumb **at once**, on a cheap phone. If braking feels late, nothing else matters.
 
-## 10. First numbers
+## 9. First numbers
 
-From a quick simulation of a 36-window train, 400 runs per player. It shows the shape, not the fun.
+Two quick simulations. They show the shape, not the fun.
+
+### Catching and pouring
+A 36-window train, 400 runs per player.
 
 | Player | Perfect | Good | Untidy | Train takes |
 |---|---|---|---|---|
@@ -174,43 +186,58 @@ From a quick simulation of a 36-window train, 400 runs per player. It shows the 
 2. **Speed barely matters yet.** Windows are so close that the train never gets going. It needs empty windows between groups, so there is room to run.
 3. An expert is almost perfect on plain glasses. Trays, swaying track and tunnels are needed, not optional.
 
-## 11. What we keep
+### Glasses going out and coming home
+Forty days, starting with ten glasses, 400 lives per player. The chances used are guesses.
+
+| Player | Glasses poured a day, first week to last | Glasses owned, day 40 | Gifts found |
+|---|---|---|---|
+| Beginner | 6 to 13 | 25 | 9 |
+| Regular | 8 to 18 | 31 | 27 |
+| Expert | 9 to 21 | 35 | 53 |
+
+**The best result here was an accident.** The shelf runs out almost every day, so *the shelf sets the length of the day*. Better players get longer trains on their own, beginners get short ones, and nobody chooses a difficulty.
+
+**To fix:** nine gifts is too few for a beginner to follow the story. Story notes must come on set days, not by luck.
+
+## 10. What we keep
 
 | Keep | Rebuild | Drop |
 |---|---|---|
-| All people, trains, stations and stall pictures | The rules of play (`core/stall`, `core/train`) | Three fixed windows |
-| Kettle, stream and glass drawing | The play screen, with a moving train | Patience bars, the 45-second clock |
-| Sound engine, three languages, saving | Music, as tunes carried by trains | Recipe pages |
-| Title, shop and results screens, restyled | Journey, carriages, today's train | |
-| Tests, build, release guide | A new simulator player | |
+| All the people, trains and scenes. Far stations become postcards | The rules of play | Three fixed windows |
+| Kettle and stream | The play screen, morning and evening | Patience bars and the clock |
+| Sound engine, languages, saving | Glasses, one kind at a time | Coins, upgrades and the shop, except as small gifts |
+| Tests, build, release guide | Music carried by trains | Recipe pages |
 
-Roughly half of the work done so far carries over. The present game stays safe on its own branch, and can still be released as it is.
+Today's game stays safe and can still be released as it is.
 
-## 12. Order of work
+## 11. Order of work
 
-Each step has a question. If the answer is no, stop or change course, and little is lost.
+Each step asks one question. If the answer is no, little is lost.
 
 | Step | Build | Question | Go on if |
 |---|---|---|---|
-| **1. The toy** | One endless train, plain shapes, real brakes and pour. No score | Is it fun with nothing else in it? | 7 of 10 people keep playing after they are told they may stop |
-| **2. The feel** | Section 9: sound, stillness, sway, ribbon | Does it feel wonderful on a cheap phone? | 60 frames a second, and people smile |
-| **3. One great train** | Nilavur with real art, its tune, steam, all five techniques | Do people ask to play it again? | Most play three times or more |
-| **4. The reason to return** | Carriages, today's train, results to share | Do they come back tomorrow? | Better than 25% next day |
-| **5. The journey** | Six stations, people who return, the ending | Do they reach the end? | |
-| **6. Release** | Languages, phones, website | | |
+| **1. The toy** | One train, plain shapes, real brakes, pouring. No score | Is the thumb fun by itself? | 7 of 10 people keep playing after being told they may stop |
+| **2. The day** | Add the evening, empty glasses and things inside | Do they want to see what comes back? | Most start another day without being asked |
+| **3. The puzzle** | Two queues, five kinds of glass | Do they think before they press? | People talk out loud while playing |
+| **4. The first week** | Nilavur with real art, tune, feel, first seven story days | Does anyone ask about the empty hook? | More than half do, without a hint |
+| **5. The whole story** | Forty days, returning people, the last evening | Do they finish? Do they feel it? | |
+| **6. Release** | Today's train, languages, phones, website | Do they come back tomorrow? | Better than 25% next day |
 
-**Step 1 decides everything.** It is small, and should be tried beside today's game with the same ten people. If today's game wins, keep it, and use `ROADMAP.md` instead.
+**Steps 1 and 2 decide everything**, and need no final art. Play them beside today's game with the same people. If today's game wins, keep it and use `ROADMAP.md`.
 
-## 13. What could go wrong
+## 12. What could go wrong
 
 | Risk | Answer |
 |---|---|
-| "Hold to brake" confuses people | The first train has one window and waits. The hand shows it once |
-| It feels stop-start and jerky | Brakes ease in and out. Groups of windows with gaps to run |
-| It tires the thumb | Trains of about a minute, with natural rests |
-| Motion makes some people unwell | Reduced motion keeps the view still and moves only the train |
-| It gets too big | Steps 1 to 4 with Nilavur alone are a complete small game |
+| "Hold to brake" confuses people | The first train has one window, and waits |
+| It feels jerky | Brakes ease in and out. Gaps between groups, so the train can run |
+| The evening feels like waiting | Under 40 seconds, and something is always inside at least one glass |
+| Two queues are too much | Shapes start on day 6. Ignoring them is always fine |
+| The story is too sad | It is about people being kind. Jokes, a monkey, a dog. The ending is happy |
+| Movement makes people unwell | Reduced motion keeps the view still |
+| It gets too big | One village, one stall, one shelf. Smaller than today's six stations |
 
-## 14. For the owner to decide
-1. **Rebuild, or release today's game first?** Recommended: put today's game online while the toy is built. It costs little and teaches a lot.
-2. **The name.** The rebuild deserves its own, which also solves the clash with "Chaiwala Rush". Ideas, not yet checked: *The Train That Stopped for Tea*, *Stop for Tea*, *Tea Stop*.
+## 13. For the owner to decide
+1. **The ending.** Meera's mother steps down from the train. The other choice is that only the glass returns, with a letter. The first is warmer, the second braver. Recommended: the first.
+2. **Release today's game while this is built?** Recommended: yes. It costs little and teaches a lot.
+3. **The name.** Ideas, not yet checked: *The Blue Glass*, *Twelve Glasses*, *The Glass That Came Home*.
