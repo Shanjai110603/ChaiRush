@@ -1,6 +1,6 @@
 # Chai Rush: what to add next
 
-A proposal, version 2. Nothing here is built yet. Written 25 December 2026.
+A proposal, version 2, for improving the game as it is. `REBUILD.md` proposes a new core instead. Nothing here is built yet. Written 25 December 2026.
 
 ## The idea in one line
 
