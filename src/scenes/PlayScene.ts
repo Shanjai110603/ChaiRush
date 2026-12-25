@@ -4,6 +4,7 @@ import { colours } from '../config/look';
 import type { PourResult } from '../core/scoring';
 import type { Stall } from '../core/stall';
 import { TrainRun, type TrainEvent, type TrainPhase } from '../core/train';
+import { bake } from '../entities/bake';
 import { GlassView, levelToY } from '../entities/GlassView';
 import { Hud } from '../entities/Hud';
 import { Kettle } from '../entities/Kettle';
@@ -39,7 +40,7 @@ export class PlayScene extends Phaser.Scene {
   private view!: Layout;
   private calm = false;
 
-  private backdrop!: Phaser.GameObjects.Graphics;
+  private backdrop!: Phaser.GameObjects.Image;
   private train!: TrainView;
   private glasses: GlassView[] = [];
   private kettle!: Kettle;
@@ -65,7 +66,7 @@ export class PlayScene extends Phaser.Scene {
     this.run = new TrainRun({ train: progress.train, tutorial: !progress.tutorialDone });
     this.calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const count = this.stall.windows.length;
-    this.backdrop = this.add.graphics();
+    this.backdrop = this.add.image(0, 0, '__DEFAULT');
     this.train = new TrainView(this, count).setDepth(DEPTH.train);
     this.glasses = this.stall.windows.map(() => new GlassView(this).setDepth(DEPTH.glass));
     this.kettle = new Kettle(this);
@@ -487,16 +488,17 @@ export class PlayScene extends Phaser.Scene {
   private drawScenery(): void {
     const { width, height, windowTop, windowHeight, glassBottom } = this.view;
     const rail = windowTop + windowHeight + 98;
-    const g = this.backdrop.clear();
-    g.fillStyle(colours.sky).fillRect(0, 0, width, height);
-    // Hills, seen when the platform is empty.
-    g.fillStyle(colours.windowBack, 0.5);
-    g.fillEllipse(width * 0.2, rail, width * 0.9, 360).fillEllipse(width * 0.8, rail, width, 260);
-    g.fillStyle(colours.counterTop).fillRect(0, rail, width, height);
-    g.fillStyle(colours.trainTrim).fillRect(0, rail, width, 8);
-    g.fillStyle(colours.sky).fillRect(0, rail + 24, width, height);
-    g.fillStyle(colours.counter).fillRect(0, glassBottom - 34, width, height);
-    g.fillStyle(colours.counterTop).fillRect(0, glassBottom - 34, width, 56);
+    bake(this.backdrop, 'backdrop', width, height, (g) => {
+      g.fillStyle(colours.sky).fillRect(0, 0, width, height);
+      // Hills, seen when the platform is empty.
+      g.fillStyle(colours.windowBack, 0.5);
+      g.fillEllipse(width * 0.2, rail, width * 0.9, 360).fillEllipse(width * 0.8, rail, width, 260);
+      g.fillStyle(colours.counterTop).fillRect(0, rail, width, height);
+      g.fillStyle(colours.trainTrim).fillRect(0, rail, width, 8);
+      g.fillStyle(colours.sky).fillRect(0, rail + 24, width, height);
+      g.fillStyle(colours.counter).fillRect(0, glassBottom - 34, width, height);
+      g.fillStyle(colours.counterTop).fillRect(0, glassBottom - 34, width, 56);
+    });
 
     const glow = this.rushGlow.clear();
     for (const [size, alpha] of [

@@ -63,22 +63,35 @@ const state = (page: Page) =>
 
 let problems: string[] = [];
 
-test.beforeEach(async ({ page }) => {
+async function open(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await page.waitForFunction(() => window.chaiRush, undefined, { timeout: 8000 }).catch(() => {
+    throw new Error(`The game did not start. ${problems.join(' | ')}`);
+  });
+  await waiting(page, 1);
+}
+
+test.beforeEach(({ page }) => {
   problems = [];
   page.on('pageerror', (error) => problems.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
   });
-  await page.goto('/');
-  await page.waitForFunction(() => window.chaiRush, undefined, { timeout: 8000 }).catch(() => {
-    throw new Error(`The game did not start. ${problems.join(' | ')}`);
-  });
-  await waiting(page, 1);
 });
 
 test.afterEach(() => expect(problems, 'console errors').toEqual([]));
 
+// Players get WebGL. The other tests use Canvas, which is fast enough without a graphics card.
+test('starts and pours on WebGL', async ({ page }, info) => {
+  await open(page, '/');
+  await page.keyboard.down('2');
+  await page.waitForFunction(() => window.chaiRush!.run.stall.windows[1]!.glass.level > 0.2);
+  await page.screenshot({ path: info.outputPath('webgl.png') });
+  await page.keyboard.up('2');
+});
+
 test('the tutorial forgives an overflow and ends on a good glass', async ({ page }, info) => {
+  await open(page, '/?canvas');
   await page.waitForTimeout(300);
   await page.screenshot({ path: info.outputPath('tutorial.png') });
   await pour(page, 1, 1);
@@ -90,6 +103,7 @@ test('the tutorial forgives an overflow and ends on a good glass', async ({ page
 });
 
 test('a short glass can be topped up to good', async ({ page }, info) => {
+  await open(page, '/?canvas');
   await skipTutorial(page);
   await pour(page, 2, -0.3);
   await expect.poll(() => page.evaluate(() => window.chaiRush!.run.stall.windows[2]!.glass.toppedUp)).toBe(true);
@@ -100,6 +114,7 @@ test('a short glass can be topped up to good', async ({ page }, info) => {
 });
 
 test('an overflow spills, and losing focus stops without judging', async ({ page }) => {
+  await open(page, '/?canvas');
   await skipTutorial(page);
   await page.keyboard.down('1');
   await page.waitForFunction(() => window.chaiRush!.run.stall.windows[0]!.glass.level > 0.1);
@@ -115,6 +130,7 @@ test('an overflow spills, and losing focus stops without judging', async ({ page
 });
 
 test('five Perfects start Rush', async ({ page }, info) => {
+  await open(page, '/?canvas');
   await skipTutorial(page);
   await page.evaluate(() => (window.chaiRush!.run.stall.rushCharge = 4));
   await pour(page, 0, -0.01);
@@ -128,6 +144,7 @@ test('five Perfects start Rush', async ({ page }, info) => {
 });
 
 test('a train leaves, shows results, and the next one keeps the coins', async ({ page }, info) => {
+  await open(page, '/?canvas');
   await pour(page, 1, -0.01);
   await expect.poll(() => state(page)).toMatchObject({ perfect: 1 });
   const { coins } = await state(page);

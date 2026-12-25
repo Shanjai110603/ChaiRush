@@ -18,9 +18,12 @@ async function loadFont(): Promise<void> {
   await Promise.race([loaded, new Promise<void>((resolve) => setTimeout(resolve, FONT_WAIT))]);
 }
 
+// Test machines have no graphics card, and WebGL in software is too slow to play on.
+const useCanvas = import.meta.env.MODE === 'e2e' && location.search === '?canvas';
+
 void loadFont().then(() => {
   new Phaser.Game({
-    type: Phaser.AUTO,
+    type: useCanvas ? Phaser.CANVAS : Phaser.AUTO,
     backgroundColor: colours.counter,
     banner: false,
     disableContextMenu: true,

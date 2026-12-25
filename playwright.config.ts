@@ -3,8 +3,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: !!process.env.CI,
-  // Machines without a graphics card draw this at under 20 frames a second.
-  timeout: 90_000,
+  timeout: 60_000,
   fullyParallel: true,
   reporter: 'list',
   use: { baseURL: 'http://localhost:4174' },
