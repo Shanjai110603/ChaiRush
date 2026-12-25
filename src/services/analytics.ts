@@ -1,12 +1,11 @@
-import type { UpgradeId } from '../config/upgrades';
-
 /** Everything the game reports. No names, no free text, nothing that identifies a person. */
 interface Events {
   game_start: { player: 'new' | 'returning' };
   tutorial_done: { seconds: number };
-  train_complete: { train: number; served: number; perfects: number };
-  upgrade_bought: { upgrade: UpgradeId; level: number };
-  page_found: { page: number };
+  day_complete: { day: number; home: number };
+  note_found: { note: number };
+  daily_done: { home: number };
+  ending_seen: Record<string, never>;
 }
 
 declare global {

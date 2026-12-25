@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { colours } from '../config/look';
 import { sounds } from '../services/audio';
-import { fit, label } from './label';
+import { fit, ink, label } from './label';
 
 export interface ButtonOptions {
   width: number;
@@ -40,7 +40,9 @@ export class Button extends Phaser.GameObjects.Container {
       this.add(picture.setScale((iconSize * (icon === 'coin' ? 0.66 : 1)) / picture.width));
     }
     if (text) {
-      const words = label(scene, icon ? iconSize / 2 : 0, -5, text, textSize);
+      // Dark on pale buttons, outlined on bright ones.
+      const write = colour === 'plain' ? ink : label;
+      const words = write(scene, icon ? iconSize / 2 : 0, -5, text, textSize);
       this.add(fit(words, width - 40 - iconSize));
     }
     this.setSize(width, height).setInteractive({ useHandCursor: true });

@@ -1,7 +1,17 @@
 # The rebuild
 
-A proposal, version 2. Nothing here is built yet. Written 25 December 2026.
-If you choose it, it replaces the play, story and journey parts of `ROADMAP.md`.
+**Built on 25 December 2026.** This was the plan, and it explains why the game is the way it is. The game before it is kept in git at commit `5cb2b44`.
+
+What changed while building:
+
+| Plan | Built | Why |
+|---|---|---|
+| About 40 days | 30 days | About an hour in all. Every simulated player finishes on day 30 |
+| People show the glass they love from day 6 | From day 5 | The two-line glass arrives that evening |
+| Rough track, swaying | Rain, mist and wind by season | Swaying while pouring felt unfair |
+| Lamps, a scarf, a dog | Not yet | Nice to have |
+| Send a glass to a friend | Not yet | Only worth it if people love the game |
+| The toy is tested on people first | Skipped at the owner's wish | **Still the most important thing to do.** See `RELEASE.md` |
 
 ## The promise
 

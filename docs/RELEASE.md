@@ -26,15 +26,16 @@ If the address changes, update the four `springwebsolutions.in` links in `index.
 
 ## 2. Analytics
 
-The game reports five events, but only when the page has Google Analytics. Without it nothing is sent. To turn it on, paste the site's own Google tag into the `<head>` of `index.html` before building.
+The game reports six events, but only when the page has Google Analytics. Without it nothing is sent. To turn it on, paste the site's own Google tag into the `<head>` of `index.html` before building.
 
 | Event | Data |
 |---|---|
 | `game_start` | `player`: new or returning |
 | `tutorial_done` | `seconds` |
-| `train_complete` | `train`, `served`, `perfects` |
-| `upgrade_bought` | `upgrade`, `level` |
-| `page_found` | `page` |
+| `day_complete` | `day`, `home` (glasses that came home) |
+| `note_found` | `note`, a piece of the story, 1 to 7 |
+| `daily_done` | `home` (glasses done well) |
+| `ending_seen` | |
 
 Use the same consent banner as the rest of the site, if it has one.
 
@@ -48,7 +49,7 @@ A draft. Have whoever looks after the policy check it.
 
 - [ ] A fluent Tamil speaker and a fluent Hindi speaker read `src/i18n/ta.json` and `src/i18n/hi.json`
 - [ ] Play on a real budget Android phone and an iPhone: smooth, sound starts, nothing cut off
-- [ ] Five people play with no explanation. They should pour within 10 seconds and ask for another go
+- [ ] Five people play with no explanation. They should pour within 10 seconds, and start a second day without being asked
 - [ ] Share the link in WhatsApp and check the picture and title
 
 ## 4. Measuring (Phase 7)
@@ -58,7 +59,7 @@ Wait for at least 300 new players, then compare with the gate in `PLAN.md`:
 | Gate | How to work it out |
 |---|---|
 | 80% finish the tutorial | players with `tutorial_done` / players with `game_start` where `player` is new |
-| 50% finish train 3 | players with `train_complete` where `train` is 3 / the same new players |
+| 50% finish day 3 | players with `day_complete` where `day` is 3 / the same new players |
 | 25% return the next day | day 1 in the Analytics retention report |
 
-In Google Analytics, register `player`, `train`, `served`, `perfects`, `upgrade`, `level`, `page` and `seconds` as custom dimensions or metrics first. They are not recorded in reports until then.
+In Google Analytics, register `player`, `day`, `home`, `note` and `seconds` as custom dimensions or metrics first. They are not recorded in reports until then.

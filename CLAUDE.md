@@ -1,6 +1,6 @@
 # Chai Rush
 
-One-thumb tea stall game for the web, later Android. Read `PLAN.md` before starting work. It holds the design, phases and checks.
+One-thumb tea stall game for the web, later Android. Read `docs/REBUILD.md` for the design and `PLAN.md` for technology, assets, release and checks.
 
 ## Rules
 

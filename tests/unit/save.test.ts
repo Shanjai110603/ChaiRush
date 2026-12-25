@@ -5,38 +5,30 @@ import { migrations, parseSave, SAVE_VERSION, serialise } from '../../src/core/s
 describe('saves', () => {
   it('reads back what it wrote', () => {
     const progress = newProgress();
-    progress.train = 9;
-    progress.coins = 321;
-    progress.tutorialDone = true;
-    progress.upgrades.masala = 3;
-    progress.pages = 4;
-    progress.lastGift = '2026-01-01';
-    progress.language = 'ta';
-    progress.muted = true;
+    Object.assign(progress, { day: 9, time: 'evening', notes: 2, homecomings: 40, found: [1, 3], taught: true, language: 'ta', muted: true });
+    progress.trinkets = ['flower', 'key'];
+    progress.moments = ['student1'];
+    progress.away = [{ glass: { id: 7, kind: 'two', trips: 3 }, look: 'guard', back: 9, trinket: 'bell' }];
+    progress.nextId = 8;
+    progress.daily = { date: '2026-1-1', result: 'x' };
     expect(parseSave(serialise(progress))).toEqual(progress);
   });
 
-  it.each([null, '', '{', '[]', '7', 'null', '{"train":5}', '{"version":"1"}'])('starts fresh from %s', (text) => {
+  it.each([null, '', '{', '[]', '7', 'null', '{"day":5}', '{"version":"1"}'])('starts fresh from %s', (text) => {
     expect(parseSave(text)).toEqual(newProgress());
   });
 
-  it('repairs damaged values and keeps the good ones', () => {
-    const text = '{"version":1,"train":-4,"coins":"lots","tutorialDone":1,"upgrades":{"spout":99,"helper":2.7}}';
+  it('repairs damaged values and always leaves something to play with', () => {
+    const text = `{"version":3,"day":-4,"time":"evening","shelf":[{"kind":"gold","id":1},7],"away":"x","notes":99,"trinkets":["flower","flower","crown"]}`;
     const progress = parseSave(text);
-    expect(progress).toMatchObject({ train: 1, coins: 0, tutorialDone: false });
-    expect(progress.upgrades).toMatchObject({ spout: 5, helper: 2, masala: 0 });
+    expect(progress).toMatchObject({ day: 1, time: 'morning', notes: 7, trinkets: ['flower'], away: [] });
+    expect(progress.shelf).toHaveLength(5);
   });
 
-  it('keeps a version 1 save through every later version', () => {
-    const text =
-      '{"version":1,"train":12,"coins":640,"tutorialDone":true,"upgrades":{"spout":2,"masala":1,"benches":0,"friend":0,"helper":1}}';
-    expect(parseSave(text)).toMatchObject({ train: 12, coins: 640, tutorialDone: true, upgrades: { spout: 2, helper: 1 } });
-    expect(parseSave(text)).toMatchObject({ pages: 0, endingSeen: false, lastGift: null, language: null, muted: false });
-  });
-
-  it('reads the known fields of a save from a newer game', () => {
-    const text = JSON.stringify({ version: SAVE_VERSION + 3, train: 4, coins: 10, tutorialDone: true, somethingNew: 1 });
-    expect(parseSave(text)).toMatchObject({ train: 4, coins: 10 });
+  it('starts the new story for players of the old game, and keeps their settings', () => {
+    const old = '{"version":2,"train":12,"coins":640,"tutorialDone":true,"language":"hi","muted":true,"pages":4}';
+    expect(parseSave(old)).toEqual({ ...newProgress(), language: 'hi', muted: true });
+    expect(parseSave('{"version":1,"train":3,"coins":5}')).toEqual(newProgress());
   });
 
   it('counts one version per migration', () => {

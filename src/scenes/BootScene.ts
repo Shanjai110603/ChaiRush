@@ -1,19 +1,20 @@
 import Phaser from 'phaser';
+import { trinkets } from '../config/journey';
 import { ART_SCALE, colours } from '../config/look';
-import { stationFor } from '../core/stations';
-import { loadStation } from '../entities/Scenery';
+import { looks } from '../config/people';
+import { loadTrain } from '../entities/Scenery';
 import { progress } from '../services/progress';
 
 const COMMON = [
-  ...['student', 'grandmother', 'hurried', 'traveller', 'ravi', 'meera'].map((name) => `person-${name}`),
+  ...[...Object.keys(looks).filter((name) => name !== 'monkey'), 'meera', 'mother', 'grandfather'].map((name) => `person-${name}`),
   ...['waiting', 'asleep', 'worried', 'cross', 'happy', 'calm', 'meh', 'shocked', 'sad'].map((name) => `face-${name}`),
-  ...['spout', 'masala', 'benches', 'friend', 'gift', 'book', 'stall', 'cup'].map((name) => `icon-${name}`),
-  ...['kettle', 'kettle-gold', 'monkey', 'coin', 'lantern', 'wedding-garland', 'awning'],
-  ...['counter-lights', 'counter-flowers', 'counter-pot'],
+  ...trinkets.map((name) => `thing-${name}`),
+  ...['book', 'stall'].map((name) => `icon-${name}`),
+  ...['kettle', 'kettle-gold', 'monkey', 'wedding-garland', 'awning', 'counter-lights', 'counter-flowers'],
   ...[0, 1, 2, 3].map((stage) => `stall-${stage}`),
 ];
 
-/** Loads what every screen shares, and the station the player is at. */
+/** Loads what every screen shares, and today's train. */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('Boot');
@@ -27,7 +28,8 @@ export class BootScene extends Phaser.Scene {
       if (share > 0.08) bar.fillStyle(colours.button).fillRoundedRect(width / 2 - 146, height / 2 - 8, 292 * share, 16, 8);
     });
     for (const name of COMMON) this.load.svg(name, `assets/art/${name}.svg`, { scale: ART_SCALE });
-    loadStation(this, stationFor(progress.train));
+    this.load.svg('scene-nilavur', 'assets/art/scene-nilavur.svg', { scale: 1 });
+    loadTrain(this, progress.day);
   }
 
   create(): void {

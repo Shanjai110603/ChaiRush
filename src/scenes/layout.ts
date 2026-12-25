@@ -1,46 +1,43 @@
-import { balance } from '../config/balance';
-import { glassSizes } from '../config/passengers';
-
 /** The smallest game area. The scale manager grows one side to match the screen. */
 export const BASE_WIDTH = 720;
 export const BASE_HEIGHT = 1000;
 
-const COLUMN = 240;
 /** Measurements inside the train pictures, from the roof down. See assets-src/art/places.mjs. */
-export const TRAIN = { width: 800, windowTop: 44, sill: 284, rail: 393 };
+export const TRAIN = { windowTop: 44, sill: 284, rail: 393 };
+/** From the window sill down to the base of a glass held out of it. */
+const REACH = 232;
 
 export interface Layout {
   width: number;
   height: number;
   trainTop: number;
-  windowTop: number;
   sill: number;
   rail: number;
+  /** Where the kettle pours, or the tray rises. */
+  spoutX: number;
   spoutY: number;
-  glassBottom: number;
-  /** Centre of a column. Takes fractions, for the moving kettle. */
-  columnX: (column: number) => number;
-  /** The column under a point. The outer columns reach the screen edges. */
-  columnAt: (x: number) => number;
+  glassBase: number;
+  counterTop: number;
 }
 
-export function computeLayout(width: number, height: number): Layout {
-  const count = balance.window.count;
-  const left = (width - COLUMN * count) / 2;
-  // Tall screens keep free space below the glasses, where the thumb rests, and above for the view.
-  const glassBottom = height - 170 - (height - BASE_HEIGHT) * 0.3;
-  const glassTop = glassBottom - glassSizes.tall.height;
-  const trainTop = glassTop - 470;
+/** `mirrored` is the evening, when the train comes back the other way. */
+export function computeLayout(width: number, height: number, mirrored: boolean): Layout {
+  // Tall screens keep free space at the bottom, where the thumb rests.
+  const counterTop = height - 265 - (height - BASE_HEIGHT) * 0.25;
+  const trainTop = counterTop - 625;
+  const sill = trainTop + TRAIN.sill;
+  const glassBase = sill + REACH;
+  // Off to one side, to leave room to see who is coming.
+  const side = Math.max(200, width / 2 - 260);
   return {
     width,
     height,
     trainTop,
-    windowTop: trainTop + TRAIN.windowTop,
-    sill: trainTop + TRAIN.sill,
+    sill,
     rail: trainTop + TRAIN.rail,
-    spoutY: glassTop - 40,
-    glassBottom,
-    columnX: (column) => left + COLUMN * (column + 0.5),
-    columnAt: (x) => Math.max(0, Math.min(count - 1, Math.floor((x - left) / COLUMN))),
+    spoutX: mirrored ? width - side : side,
+    spoutY: glassBase - 212,
+    glassBase,
+    counterTop,
   };
 }

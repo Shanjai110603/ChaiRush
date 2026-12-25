@@ -1,6 +1,7 @@
-import { tunes, type Tune } from '../config/music';
-import type { StationId } from '../config/stations';
-import type { PourResult } from '../core/scoring';
+import { noteHeights } from '../config/glasses';
+import type { Season } from '../config/journey';
+import { pitchOf, ROOT } from '../config/music';
+import type { Quality } from '../core/ride';
 import { progress, save } from './progress';
 
 const LOUDNESS = 0.65;
@@ -8,8 +9,9 @@ const MUSIC = 0.75;
 /** How far ahead notes are planned, in seconds, and how often, in milliseconds. */
 const LOOKAHEAD = 0.35;
 const PLAN_EVERY = 120;
-/** A rising five-note scale, so a run of Perfects climbs. */
-const SCALE = [523.25, 587.33, 659.25, 783.99, 880];
+
+type Ambience = 'birds' | 'rain' | 'crowd' | 'wind' | 'crickets';
+const AMBIENCE: Record<Season, Ambience> = { summer: 'birds', rain: 'rain', mist: 'crickets', festival: 'crowd', harvest: 'wind' };
 
 interface PourSound {
   gain: GainNode;
@@ -26,7 +28,7 @@ class Audio {
   private pour: PourSound | null = null;
   private isMuted = progress.muted;
   private music: GainNode | null = null;
-  private station: StationId | null = null;
+  private season: Season | null = null;
   private playing: { stop: () => void } | null = null;
 
   get muted(): boolean {
@@ -52,11 +54,24 @@ class Audio {
     }
   }
 
-  /** Plays a station's tune and background until another is asked for. */
-  playStation(station: StationId): void {
-    if (station === this.station) return;
-    this.station = station;
+  /** Sets the background: a soft drone with the season's sounds. Null stops it. */
+  playBackground(season: Season | null): void {
+    if (season === this.season) return;
+    this.season = season;
     this.startMusic();
+  }
+
+  /**
+   * Plays a tune as notes of the five-note scale. Null is a gap, where someone was missed.
+   * Returns its length in seconds.
+   */
+  playTune(notes: readonly (number | null)[], beat = 0.26): number {
+    const { context, master } = this;
+    if (!context || !master) return 0;
+    notes.forEach((note, i) => {
+      if (note !== null) this.bell(pitchOf(noteHeights[note] ?? 0.5), 0.1 + i * beat, 0.3);
+    });
+    return notes.length * beat;
   }
 
   /** Carries on after a tab switch, if sound had started at all. */
@@ -102,7 +117,8 @@ class Audio {
     if (!this.pour || !this.context) return;
     const now = this.context.currentTime;
     this.pour.body.frequency.setTargetAtTime(420 + level * 900, now, 0.02);
-    this.pour.ring.frequency.setTargetAtTime(320 * 2 ** (level * 2), now, 0.02);
+    // The sound climbs to the note of the line, and reaches it exactly there.
+    this.pour.ring.frequency.setTargetAtTime(pitchOf(level), now, 0.02);
   }
 
   stopPour(): void {
@@ -110,29 +126,52 @@ class Audio {
     this.pour = null;
   }
 
-  result(result: PourResult, streak: number): void {
-    switch (result) {
-      case 'perfect': {
-        const root = SCALE[Math.min(streak, SCALE.length) - 1] ?? 523.25;
-        this.bell(root, 0, 0.5);
-        this.bell(root * 1.5, 0.07, 0.45);
-        this.bell(root * 2, 0.14, 0.5);
-        break;
-      }
-      case 'good':
-        this.bell(523.25, 0, 0.32);
-        break;
-      case 'short':
-        this.slide(300, 400, 0.12, 0.16);
-        break;
-      case 'over':
-        this.slide(330, 220, 0.26, 0.2);
-        break;
-      case 'spill':
-        this.slide(420, 90, 0.4, 0.28);
-        this.splash();
-        break;
+  /** A served glass rings the note it was filled to. */
+  served(level: number, quality: Quality): void {
+    const note = pitchOf(level);
+    if (quality === 'untidy') {
+      this.slide(note, note * 0.8, 0.28, 0.2);
+      this.splash();
+      return;
     }
+    this.bell(note, 0, quality === 'good' ? 0.3 : 0.5);
+    if (quality !== 'good') this.bell(note * 1.5, 0.08, 0.3);
+    if (quality === 'just') this.bell(note * 2, 0.16, 0.42);
+  }
+
+  /** A glass set down on the tray. */
+  clink(gentle: boolean): void {
+    this.bell(gentle ? 1318.5 : 1108.7, 0, 0.22);
+    if (gentle) this.bell(1760, 0.06, 0.18);
+  }
+
+  /** The brakes: a sigh, and the carriages bumping together. */
+  brake(speed: number): void {
+    const { context, master, noise } = this;
+    if (!context || !master || !noise) return;
+    const now = context.currentTime;
+    const source = new AudioBufferSourceNode(context, { buffer: noise });
+    const filter = new BiquadFilterNode(context, { type: 'bandpass', frequency: 2600, Q: 5 });
+    filter.frequency.setValueAtTime(2600, now);
+    filter.frequency.exponentialRampToValueAtTime(900, now + 0.22);
+    const gain = new GainNode(context, { gain: 0 });
+    gain.gain.setValueAtTime(0.05 + speed / 6000, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    source.connect(filter).connect(gain).connect(master);
+    source.start(now, Math.random());
+    source.stop(now + 0.26);
+    this.thud(0.1, 0.16);
+    this.thud(0.17, 0.09);
+  }
+
+  /** Wheels over a rail joint. */
+  joint(strength: number): void {
+    this.thud(0, 0.07 * strength);
+    this.thud(0.075, 0.05 * strength);
+  }
+
+  puffOne(): void {
+    this.puff(0);
   }
 
   whistle(long: boolean): void {
@@ -173,15 +212,12 @@ class Audio {
     [523.25, 659.25, 783.99, 1046.5].forEach((note, i) => this.bell(note, 0.12 + i * 0.09, 0.45));
   }
 
-  star(index: number): void {
-    this.bell([523.25, 659.25, 880][index] ?? 523.25, 0, 0.5);
-  }
-
   tap(): void {
     this.slide(520, 700, 0.07, 0.14);
   }
 
-  bought(): void {
+  /** Something was inside. */
+  found(): void {
     [659.25, 783.99, 1046.5].forEach((note, i) => this.bell(note, i * 0.07, 0.4));
   }
 
@@ -193,8 +229,8 @@ class Audio {
     [0, 0.1, 0.2].forEach((delay, i) => this.slide(leaving ? 900 - i * 140 : 620 + i * 160, leaving ? 700 - i * 140 : 900 + i * 160, 0.08, 0.13, delay));
   }
 
-  gaveUp(): void {
-    this.slide(280, 200, 0.22, 0.1);
+  hush(): void {
+    this.slide(280, 200, 0.22, 0.12);
   }
 
   private puff(delay: number): void {
@@ -215,7 +251,9 @@ class Audio {
     const context = new AudioContext({ latencyHint: 'interactive' });
     this.context = context;
     this.master = new GainNode(context, { gain: this.isMuted ? 0 : LOUDNESS });
-    this.master.connect(context.destination);
+    // Many sounds at once must never crackle.
+    const limiter = new DynamicsCompressorNode(context, { threshold: -9, knee: 6, ratio: 16, attack: 0.002, release: 0.15 });
+    this.master.connect(limiter).connect(context.destination);
     this.music = new GainNode(context, { gain: MUSIC });
     this.music.connect(this.master);
     this.noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
@@ -225,29 +263,25 @@ class Audio {
   }
 
   private startMusic(): void {
-    const { context, music, station } = this;
-    if (!context || !music || !station) return;
     this.playing?.stop();
-    const tune = tunes[station];
+    this.playing = null;
+    const { context, music, season } = this;
+    if (!context || !music || !season) return;
     const bus = new GainNode(context, { gain: 0 });
-    bus.gain.setTargetAtTime(1, context.currentTime, 0.5);
+    bus.gain.setTargetAtTime(1, context.currentTime, 0.6);
     bus.connect(music);
-    const melody = [...tune.melody.replace(/\s/g, '')];
-    const bass = tune.bass.split(' ').map(Number);
-    const beat = 60 / tune.tempo;
-    const endAmbience = this.startAmbience(tune.ambience, bus);
-    let index = 0;
+    const endAmbience = this.startAmbience(AMBIENCE[season], bus);
+    let bar = 0;
     let at = context.currentTime + 0.1;
     const plan = () => {
       // After a pause the clock has moved on. Carry on from now, not from the notes missed.
       at = Math.max(at, context.currentTime);
       while (at < context.currentTime + LOOKAHEAD) {
-        const step = melody[index % melody.length];
-        if (step !== undefined && step !== '.') this.note(tune, Number(step), at, beat * 1.8, bus);
-        if (index % 4 === 0) this.bassNote(tune, bass[(index / 4) % bass.length] ?? 0, at, beat * 3.4, bus);
-        if (index % 2 === 1) this.shaker(at, bus);
-        index += 1;
-        at += beat;
+        // Root and fifth only, so any note the player pours belongs.
+        this.drone(ROOT / 2, at, 3.4, 0.16, bus);
+        this.drone((ROOT / 2) * (bar % 4 === 3 ? 4 / 3 : 1.5), at + 1.5, 2.6, 0.09, bus);
+        bar += 1;
+        at += 3;
       }
     };
     const timer = setInterval(plan, PLAN_EVERY);
@@ -261,66 +295,42 @@ class Audio {
     };
   }
 
-  private pitch({ root, scale }: Tune, step: number): number {
-    const octave = Math.floor(step / scale.length);
-    return root * 2 ** (octave + (scale[step % scale.length] ?? 0) / 12);
-  }
-
-  private note(tune: Tune, step: number, at: number, length: number, bus: GainNode): void {
+  private drone(frequency: number, at: number, length: number, volume: number, bus: GainNode): void {
     const { context } = this;
     if (!context) return;
-    const frequency = this.pitch(tune, step);
-    const shapes = {
-      pluck: { type: 'triangle', attack: 0.006, volume: 0.3, cutoff: 2600 },
-      reed: { type: 'sawtooth', attack: 0.05, volume: 0.13, cutoff: 1500 },
-      bell: { type: 'sine', attack: 0.004, volume: 0.3, cutoff: 6000 },
-    } as const;
-    const shape = shapes[tune.voice];
-    const tone = new OscillatorNode(context, { type: shape.type, frequency });
-    const filter = new BiquadFilterNode(context, { type: 'lowpass', frequency: shape.cutoff });
+    const tone = new OscillatorNode(context, { type: 'triangle', frequency });
     const gain = new GainNode(context, { gain: 0 });
     gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(shape.volume, at + shape.attack);
-    gain.gain.exponentialRampToValueAtTime(0.001, at + length);
-    tone.connect(filter).connect(gain).connect(bus);
-    tone.start(at);
-    tone.stop(at + length + 0.02);
-  }
-
-  private bassNote(tune: Tune, step: number, at: number, length: number, bus: GainNode): void {
-    const { context } = this;
-    if (!context) return;
-    const tone = new OscillatorNode(context, { type: 'triangle', frequency: this.pitch(tune, step) / 2 });
-    const gain = new GainNode(context, { gain: 0 });
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(0.26, at + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+    gain.gain.linearRampToValueAtTime(volume, at + 0.7);
+    gain.gain.linearRampToValueAtTime(0.0001, at + length);
     tone.connect(gain).connect(bus);
     tone.start(at);
     tone.stop(at + length + 0.02);
   }
 
-  private shaker(at: number, bus: GainNode): void {
-    const { context, noise } = this;
-    if (!context || !noise) return;
-    const source = new AudioBufferSourceNode(context, { buffer: noise });
-    const filter = new BiquadFilterNode(context, { type: 'highpass', frequency: 6000 });
+  private thud(delay: number, volume: number): void {
+    const { context, master } = this;
+    if (!context || !master) return;
+    const at = context.currentTime + delay;
+    const tone = new OscillatorNode(context, { frequency: 150 });
+    tone.frequency.setValueAtTime(150, at);
+    tone.frequency.exponentialRampToValueAtTime(62, at + 0.07);
     const gain = new GainNode(context, { gain: 0 });
-    gain.gain.setValueAtTime(0.05, at);
-    gain.gain.exponentialRampToValueAtTime(0.001, at + 0.06);
-    source.connect(filter).connect(gain).connect(bus);
-    source.start(at, Math.random());
-    source.stop(at + 0.08);
+    gain.gain.setValueAtTime(volume, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + 0.09);
+    tone.connect(gain).connect(master);
+    tone.start(at);
+    tone.stop(at + 0.1);
   }
 
-  /** Quiet background for a station. Returns a function that ends it. */
-  private startAmbience(kind: Tune['ambience'], bus: GainNode): () => void {
+  /** Quiet background for a season. Returns a function that ends it. */
+  private startAmbience(kind: Ambience, bus: GainNode): () => void {
     const { context, noise } = this;
     if (!context || !noise) return () => undefined;
     const beds = {
       birds: { frequency: 500, volume: 0.03, swell: 0.1 },
       crowd: { frequency: 420, volume: 0.09, swell: 0.4 },
-      sea: { frequency: 480, volume: 0.1, swell: 0.13 },
+      wind: { frequency: 480, volume: 0.1, swell: 0.13 },
       rain: { frequency: 2400, volume: 0.05, swell: 0.05 },
       crickets: { frequency: 300, volume: 0.04, swell: 0.1 },
     };

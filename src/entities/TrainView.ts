@@ -1,52 +1,79 @@
 import Phaser from 'phaser';
+import type { Livery } from '../config/journey';
 import { colours } from '../config/look';
-import type { StationId } from '../config/stations';
-import type { StallWindow } from '../core/stall';
-import type { Layout } from '../scenes/layout';
-import { PassengerView } from './Passenger';
+import { ride as numbers } from '../config/ride';
+import type { Ride } from '../core/ride';
+import { TRAIN } from '../scenes/layout';
+import { RiderView } from './RiderView';
 
-const BAR_WIDTH = 164;
+const { length } = numbers.carriage;
 
-/** The carriage with its windows, passengers and patience bars. Moves as one piece. */
+/** The whole train and everyone on it. In the evening it is mirrored, and comes from the other side. */
 export class TrainView extends Phaser.GameObjects.Container {
-  readonly passengers: PassengerView[];
-  private readonly back: Phaser.GameObjects.Image;
-  private readonly front: Phaser.GameObjects.Image;
-  private readonly garland: Phaser.GameObjects.Image;
-  private readonly bars: Phaser.GameObjects.Graphics;
+  readonly riders: RiderView[];
+  private readonly carriages: { x: number; parts: Phaser.GameObjects.Image[] }[] = [];
+  private readonly wheels: Phaser.GameObjects.Graphics;
+  /** 1 when the train rolls left, -1 when it rolls right. */
+  private readonly way: 1 | -1;
 
-  constructor(scene: Phaser.Scene, count: number, station: StationId, wedding: boolean) {
+  constructor(scene: Phaser.Scene, ride: Ride, livery: Livery, garlands: boolean) {
     super(scene);
-    this.back = scene.add.image(0, 0, `train-${station}-back`).setOrigin(0.5, 0);
-    this.passengers = Array.from({ length: count }, () => new PassengerView(scene));
-    // In front of the passengers, so they sit inside the train.
-    this.front = scene.add.image(0, 0, `train-${station}-front`).setOrigin(0.5, 0).setScale(1 / 1.5);
-    this.garland = scene.add.image(0, 0, 'wedding-garland').setOrigin(0.5, 0).setScale(1 / 1.5).setVisible(wedding);
-    this.bars = scene.add.graphics();
-    this.add([this.back, ...this.passengers, this.front, this.garland, this.bars]);
+    this.way = ride.mode === 'morning' ? 1 : -1;
+    const count = Math.floor((ride.riders.at(-1)?.x ?? 0) / length) + 1;
+    const backs: Phaser.GameObjects.Image[] = [];
+    const fronts: Phaser.GameObjects.Image[] = [];
+    for (let i = 0; i < count; i++) {
+      const x = this.way * (i * length + 400);
+      const back = scene.add.image(x, -6, `train-${livery}-back`).setOrigin(0.5, 0);
+      const front = scene.add.image(x, 34, `train-${livery}-front`).setOrigin(0.5, 0).setScale(1 / 1.5);
+      const parts = [back, front];
+      backs.push(back);
+      fronts.push(front);
+      if (garlands) {
+        const garland = scene.add.image(x, 4, 'wedding-garland').setOrigin(0.5, 0).setScale(1 / 1.5);
+        fronts.push(garland);
+        parts.push(garland);
+      }
+      this.carriages.push({ x, parts });
+    }
+    const engineX = -this.way * 266;
+    const engine = scene.add.image(engineX, -10, `engine-${livery}`).setOrigin(0.5, 0).setFlipX(this.way < 0);
+    backs.push(engine);
+    this.carriages.push({ x: engineX, parts: [engine] });
+    this.wheels = scene.add.graphics();
+    this.riders = ride.riders.map((rider) => new RiderView(scene, rider, this.way * rider.x, TRAIN.sill, ride.mode === 'evening'));
+    this.add([...backs, ...this.riders.map(({ person }) => person), ...fronts, this.wheels, ...this.riders.map(({ front }) => front)]);
     scene.add.existing(this);
   }
 
-  layOut({ width, trainTop }: Layout): void {
-    // The pictures start a little above and beside the carriage, to leave room for outlines.
-    this.back.setPosition(width / 2, trainTop - 6);
-    this.front.setPosition(width / 2, trainTop + 34);
-    this.garland.setPosition(width / 2, trainTop + 4);
+  /** Puts the point `position` along the train under `spoutX`. */
+  place(position: number, spoutX: number, width: number): void {
+    this.x = spoutX - this.way * position;
+    const isNear = (x: number, reach: number) => this.x + x > -reach && this.x + x < width + reach;
+    for (const { x, parts } of this.carriages) for (const part of parts) part.setVisible(isNear(x, 460));
+    for (const { person, front, x } of this.riders) {
+      person.setVisible(isNear(x, 160));
+      front.setVisible(isNear(x, 200));
+    }
+    this.drawWheels(position, width);
   }
 
-  /** Shows how long each passenger will wait: a shrinking bar, and their face. */
-  updatePatience(windows: readonly StallWindow[], layout: Layout, frozen: boolean, time: number, calm: boolean): void {
-    const g = this.bars.clear();
-    const y = layout.sill + 20;
-    windows.forEach((window, column) => {
-      if (!calm) this.passengers[column]?.idle(time, column);
-      if (window.phase !== 'waiting' || frozen) return;
-      const share = Math.min(1, window.passenger.patienceLeft / window.passenger.patience);
-      this.passengers[column]?.setMood(share > 0.5 ? 'waiting' : share > 0.25 ? 'worried' : 'cross');
-      const left = layout.columnX(column) - BAR_WIDTH / 2;
-      const colour = share > 0.5 ? colours.green : share > 0.25 ? colours.amber : colours.red;
-      g.fillStyle(colours.ink).fillRoundedRect(left - 4, y - 4, BAR_WIDTH + 8, 28, 14);
-      if (share > 0.03) g.fillStyle(colour).fillRoundedRect(left, y, Math.max(20, BAR_WIDTH * share), 20, 10);
-    });
+  /** Spokes, so the wheels are seen to turn. */
+  private drawWheels(position: number, width: number): void {
+    const g = this.wheels.clear();
+    g.lineStyle(4, colours.ink, 0.8);
+    const turn = (-this.way * position) / 27;
+    for (const { x, parts } of this.carriages) {
+      if (parts.length === 1 || !parts[0]?.visible) continue;
+      for (const wheel of [110, 190, 360, 440, 610, 690]) {
+        const at = x - 400 + wheel;
+        if (this.x + at < -40 || this.x + at > width + 40) continue;
+        for (const spoke of [0, Math.PI / 2]) {
+          const dx = Math.cos(turn + spoke) * 21;
+          const dy = Math.sin(turn + spoke) * 21;
+          g.lineBetween(at - dx, 366 - dy, at + dx, 366 + dy);
+        }
+      }
+    }
   }
 }

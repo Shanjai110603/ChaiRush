@@ -13,7 +13,7 @@ describe.each([
   });
 
   it('keeps the fill-in parts', () => {
-    const parts = (text: string) => text.match(/\{\w+\}/g) ?? [];
+    const parts = (text: string) => [...(text.match(/\{\w+\}/g) ?? [])].sort();
     for (const key of Object.keys(en) as (keyof typeof en)[]) expect(parts(texts[key]), key).toEqual(parts(en[key]));
   });
 });

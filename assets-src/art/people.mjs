@@ -39,6 +39,7 @@ const hats = {
   cap: (c, band) => path('M-58,-128 C-62,-190 62,-190 58,-128 Z', c) + path('M-10,-132 C30,-138 74,-134 88,-118 C60,-116 20,-118 -10,-122 Z', band),
   beanie: (c, band) => path('M-58,-130 C-66,-204 66,-204 58,-130 Z', c) + rect(-63, -146, 126, 26, 13, band) + circle(0, -190, 14, band),
   bucket: (c, band) => path('M-46,-140 L-36,-184 C-14,-192 14,-192 36,-184 L46,-140 Z', c) + path('M-76,-122 C-56,-152 56,-152 76,-122 C40,-134 -40,-134 -76,-122 Z', band),
+  peaked: (c, band) => path('M-62,-140 C-76,-196 76,-196 62,-140 Z', c) + rect(-60, -150, 120, 18, 5, band) + path('M-54,-134 C-30,-118 30,-118 54,-134 Z', '#3b2430') + circle(0, -160, 8, '#ffd35c'),
   traveller: (c, band) => path('M-42,-146 C-46,-200 -14,-196 0,-188 C14,-196 46,-200 42,-146 Z', c) + rect(-44, -160, 88, 15, 4, band) + path('M-92,-136 C-60,-160 60,-160 92,-136 C60,-122 -60,-122 -92,-136 Z', c),
 };
 
@@ -51,6 +52,8 @@ const clothes = {
   hoodie: (c, d) => path('M-46,-60 C-30,-26 30,-26 46,-60 C56,-34 26,-12 0,-12 C-26,-12 -56,-34 -46,-60 Z', d) + line('M-14,-14 L-14,8', 4, d) + line('M14,-14 L14,8', 4, d),
   waistcoat: (c, d) => path('M-40,-56 L-6,2 L-6,24 L-72,24 C-74,-20 -62,-46 -40,-56 Z', d) + path('M40,-56 L6,2 L6,24 L72,24 C74,-20 62,-46 40,-56 Z', d),
   suit: (c, d) => path('M-24,-58 L0,-6 L24,-58 Z', '#fff') + path('M-7,-50 L7,-50 L10,-14 L0,0 L-10,-14 Z', d) + path('M-24,-60 L-4,4 L-44,-26 Z', c) + path('M24,-60 L4,4 L44,-26 Z', c),
+  coat: (c, d) => path('M-24,-58 L0,-14 L24,-58 Z', d) + path('M-24,-60 L-2,4 L-46,-22 Z', c) + path('M24,-60 L2,4 L46,-22 Z', c) + line('M-26,-54 C-34,-10 -6,-8 -10,14', 5, '#4a5570') + circle(-10, 14, 8, '#cfd6de'),
+  uniform: (c, d) => line('M0,-54 L0,24', 5) + times(3, (i) => circle(12, -34 + i * 18, 4.5, d)) + path('M-80,-28 L-52,-46 L-44,-32 L-76,-14 Z', d) + path('M80,-28 L52,-46 L44,-32 L76,-14 Z', d),
   apron: (c, d) => path('M-38,-34 L38,-34 L50,24 L-50,24 Z', d) + line('M-38,-34 L-26,-57', 6, d) + line('M38,-34 L26,-57', 6, d),
 };
 
@@ -104,10 +107,14 @@ const cast = {
   fringe: { skin: SKIN.d, hairStyle: 'bob', hairColour: '#262033', top: '#f29bb2', trim: '#fff', cut: 'collar', add: [['earrings', '#fff']] },
   bucket: { skin: SKIN.d, hairStyle: 'sides', hairColour: '#d9d4d0', hat: 'bucket', hatColours: ['#6f8f5f', '#88a877'], top: '#e9dcc3', trim: '#6f8f5f', cut: 'waistcoat', add: [['glasses']] },
   // The others.
+  // The student grows up to be the doctor.
   student: { skin: SKIN.b, hairStyle: 'parted', top: '#7b5cc4', trim: '#a68be0', cut: 'hoodie', add: [['pack', '#3f7fc1'], ['headphones', '#ffd35c']] },
   grandmother: { skin: SKIN.c, hairStyle: 'bun', hairColour: '#ece6e2', top: '#b8478a', trim: '#f1a7c8', cut: 'sari', add: [['glasses'], ['bindi'], ['earrings', '#ffd35c']] },
   hurried: { skin: SKIN.c, hairStyle: 'parted', hairColour: '#4a2f28', top: '#4a5570', trim: '#d6503f', cut: 'suit', add: [['watch', null, SKIN.c]] },
   traveller: { skin: SKIN.b, hairStyle: 'long', hairColour: '#4a2f28', hat: 'traveller', hatColours: ['#a8703c', '#ffd35c'], top: '#4f8f86', trim: '#f4a63c', cut: 'scarf', add: [['pack', '#8a4f2a']] },
+  guard: { skin: SKIN.a, hairStyle: 'sides', hairColour: '#8a8078', hat: 'peaked', hatColours: ['#2f4a7a', '#ffd35c'], top: '#2f4a7a', trim: '#ffd35c', cut: 'uniform', add: [['moustache', '#8a8078']] },
+  doctor: { skin: SKIN.b, hairStyle: 'parted', top: '#ffffff', trim: '#7b5cc4', cut: 'coat' },
+  mother: { skin: SKIN.b, hairStyle: 'long', hairColour: '#4a3a48', top: '#3f7fc1', trim: '#bfe0f2', cut: 'sari', add: [['bindi'], ['earrings', '#ffd35c']] },
   // The stall.
   ravi: { skin: SKIN.a, hairStyle: 'parted', top: '#f4a63c', trim: '#fff6e6', cut: 'apron', add: [['beard', '#2f2230']] },
   meera: { skin: SKIN.b, hairStyle: 'long', top: '#d6503f', trim: '#ffe2a8', cut: 'apron', add: [['bindi'], ['earrings', '#ffd35c'], ['jasmine']] },

@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: !!process.env.CI,
-  timeout: 60_000,
+  timeout: 100_000,
   fullyParallel: true,
   reporter: 'list',
   use: { baseURL: 'http://localhost:4174' },

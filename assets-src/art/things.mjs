@@ -68,6 +68,34 @@ const monkey =
   circle(-18, -112, 8, INK, '') + circle(18, -112, 8, INK, '') + circle(-20, -115, 2.6, '#fff', '') + circle(16, -115, 2.6, '#fff', '') + line('M-20,-84 Q0,-66 20,-84') + circle(-5, -97, 2.4, INK, '') + circle(5, -97, 2.4, INK, '') +
   circle(-40, -20, 14, '#e9c08f') + circle(-46, -34, 16, '#ffd35c') + circle(-46, -34, 9, '#f2a51f', '') + line('M-8,-160 Q0,-180 10,-162', 5);
 
+// Small things people leave in a glass.
+const trinkets = {
+  flower: line('M0,42 Q-4,14 0,0', 6, '#4f9b57') + times(6, (i) => oval(17 * Math.cos(i * 1.047), -8 + 17 * Math.sin(i * 1.047), 12, 12, '#ff6f91')) + circle(0, -8, 10, '#ffd35c'),
+  ticket: path('M-42,-22 L42,-22 L42,-8 A8 8 0 0 0 42,8 L42,22 L-42,22 L-42,8 A8 8 0 0 0 -42,-8 Z', '#ffe2a8') + line('M14,-22 L14,22', 3) + line('M-28,-6 L2,-6', 5, '#d6503f') + line('M-28,8 L-6,8', 5, '#d6503f'),
+  feather: path('M-30,40 C-36,0 -10,-40 34,-42 C36,0 10,30 -18,30 Z', '#5a9fd0') + line('M-32,42 C-14,10 6,-14 24,-32', 4),
+  shell: path('M0,34 C-46,22 -46,-34 0,-36 C46,-34 46,22 0,34 Z', '#f7b7a3') + times(3, (i) => line(`M0,30 L${-22 + i * 22},-26`, 4)),
+  button: circle(0, 0, 34, '#3f9d8c') + circle(0, 0, 23, '#58b8a6', '') + circle(-8, -8, 4, INK, '') + circle(8, -8, 4, INK, '') + circle(-8, 8, 4, INK, '') + circle(8, 8, 4, INK, ''),
+  marble: circle(0, 0, 32, '#8fd0e8') + path('M-20,14 C-10,-24 16,-20 20,-10 C8,-6 4,20 -20,14 Z', '#d6503f', '') + shine('M-18,-14 C-12,-24 0,-26 6,-22 C-4,-18 -10,-12 -12,-4 Z', 0.8),
+  leaf: path('M-28,34 C-44,-16 0,-44 36,-36 C40,4 10,38 -28,34 Z', '#e0802f') + line('M-34,42 C-14,14 6,-8 26,-26', 4),
+  key: circle(-20, -14, 18, '#ffc23a') + circle(-20, -14, 7, '#ecd3a8') + path('M-8,-4 L34,30 L28,38 L20,32 L14,38 L6,30 L10,24 L-14,6 Z', '#ffc23a'),
+  bell: path('M-32,22 C-22,10 -26,-34 0,-36 C26,-34 22,10 32,22 Z', '#ffc23a') + circle(0, 30, 8, '#d6503f') + circle(0, -40, 6, '#ffc23a'),
+  kite: path('M0,-44 L30,-6 L0,26 L-30,-6 Z', '#d6503f') + path('M0,-44 L30,-6 L0,-6 Z', '#ffd35c') + line('M0,26 C14,34 -10,38 6,48', 4),
+  thread: rect(-24, -38, 48, 14, 5, '#dc9a5a') + rect(-24, 24, 48, 14, 5, '#dc9a5a') + rect(-20, -26, 40, 52, 4, '#7b5cc4') + times(4, (i) => line(`M-18,${-16 + i * 12} L18,${-20 + i * 12}`, 3, '#a68be0')),
+  bird: path('M-36,8 C-30,-30 14,-34 20,-8 L38,-14 L26,6 C22,34 -20,38 -36,8 Z', '#8fc0a0') + path('M-20,4 C-12,-12 6,-10 8,4 C0,18 -14,16 -20,4 Z', '#5a9f78') + circle(14, -10, 4, INK, ''),
+  whistle: circle(-12, 8, 26, '#cfd6de') + path('M-12,-18 L38,-18 L38,0 L10,2 Z', '#cfd6de') + circle(-12, 8, 9, INK, ''),
+  star: path('M0,-40 L11,-13 L40,-12 L17,6 L25,34 L0,18 L-25,34 L-17,6 L-40,-12 L-11,-13 Z', '#ffd35c'),
+  sweet: path('M-20,-8 L-44,-22 L-40,18 L-20,8 Z', '#f29bb2') + path('M20,-8 L44,-22 L40,18 L20,8 Z', '#f29bb2') + circle(0, 0, 24, '#ff6f91') + line('M-14,10 C-6,-10 6,10 14,-10', 5, '#fff'),
+  boat: path('M-42,8 L42,8 L24,32 L-24,32 Z', '#fff6e6') + path('M0,8 L0,-36 L30,8 Z', '#ffffff') + path('M0,8 L0,-24 L-24,8 Z', '#d9e6ee'),
+};
+
+// The front of the train.
+const engine = (body, trim) =>
+  svg(-6, -6, 512, 412,
+    rect(20, 336, 470, 26, 6, '#4a4550') + [80, 200, 320, 430].map((x) => circle(x, 364, 32, '#5a5560') + circle(x, 364, 15, '#cfd6de')).join('') +
+    path('M490,40 L490,344 L10,344 L10,250 C10,150 60,96 150,84 L230,40 Z', body) + rect(12, 300, 478, 16, 0, trim, '') + path('M14,316 L490,316 L490,344 L10,344 Z', INK, 'opacity=".16"') +
+    path('M72,196 C82,140 120,112 170,106 L210,106 L210,196 Z', '#ffe9bd') + rect(250, 86, 90, 110, 16, '#ffe9bd') + rect(376, 86, 84, 210, 14, body) + rect(390, 100, 56, 80, 10, '#ffe9bd') +
+    path('M226,40 C230,18 260,8 290,8 L470,8 C486,8 494,22 492,42 Z', trim) + circle(40, 246, 18, '#fff3cf') + circle(40, 246, 34, '#ffd35c', 'opacity=".3"') + rect(0, 326, 24, 18, 5, '#4a4550') + shine('M90,180 C98,146 120,126 150,120 L160,120 C130,134 112,156 108,186 Z', 0.4));
+
 const icon = (body) => svg(-50, -50, 100, 100, body);
 const icons = {
   spout: move(-36, 26, kettle('#cfd6de', '#9aa4b0'), 0.62) + line('M-42,28 L-42,44', 8, '#b8692e'),
@@ -81,6 +109,8 @@ const icons = {
 };
 
 export const thingsArt = {
+  ...Object.fromEntries(Object.entries(trinkets).map(([name, body]) => [`thing-${name}`, icon(body)])),
+  ...Object.fromEntries(Object.entries({ nilavur: ['#3f86b8', '#ffd35c'], jaipur: ['#a8324a', '#ffc23a'], mumbai: ['#f0a830', '#7a4a8c'], istanbul: ['#2f8f8a', '#e8604c'], london: ['#2f5f4a', '#e9c46a'], tokyo: ['#e9eef4', '#f0628a'] }).map(([id, [a, b]]) => [`engine-${id}`, engine(a, b)])),
   kettle: svg(-20, -128, 146, 142, kettle('#cfd6de', '#9aa4b0')),
   'kettle-gold': svg(-20, -128, 146, 142, kettle('#ffd35c', '#f2a51f')),
   monkey: svg(-105, -222, 210, 244, monkey),

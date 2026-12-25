@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
-import { BookScene } from './scenes/BookScene';
+import { AlbumScene } from './scenes/AlbumScene';
 import { BootScene } from './scenes/BootScene';
+import { CardScene } from './scenes/CardScene';
+import { DailyScene } from './scenes/DailyScene';
+import { HomeScene } from './scenes/HomeScene';
 import { BASE_HEIGHT, BASE_WIDTH } from './scenes/layout';
-import { PlayScene } from './scenes/PlayScene';
-import { ResultsScene } from './scenes/ResultsScene';
-import { ShopScene } from './scenes/ShopScene';
+import { RideScene } from './scenes/RideScene';
+import { ShelfScene } from './scenes/ShelfScene';
 import { TitleScene } from './scenes/TitleScene';
 import { track } from './services/analytics';
 import { loadFonts } from './services/fonts';
@@ -14,7 +16,7 @@ import { progress } from './services/progress';
 // Test machines have no graphics card, and WebGL in software is too slow to play on.
 const useCanvas = import.meta.env.MODE === 'e2e' && location.search === '?canvas';
 
-track('game_start', { player: progress.train === 1 && !progress.tutorialDone ? 'new' : 'returning' });
+track('game_start', { player: !progress.taught ? 'new' : 'returning' });
 
 void loadFonts(language()).then(() => {
   const game = new Phaser.Game({
@@ -33,7 +35,7 @@ void loadFonts(language()).then(() => {
       height: BASE_HEIGHT,
     },
     loader: { baseURL: import.meta.env.BASE_URL },
-    scene: [BootScene, TitleScene, PlayScene, ResultsScene, ShopScene, BookScene],
+    scene: [BootScene, TitleScene, RideScene, HomeScene, CardScene, ShelfScene, AlbumScene, DailyScene],
   });
   if (import.meta.env.MODE !== 'production') Object.assign(window, { chaiRushGame: game });
 });

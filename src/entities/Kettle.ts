@@ -1,27 +1,22 @@
 import Phaser from 'phaser';
 import { ART_SCALE, colours } from '../config/look';
-import type { Drink } from '../config/stations';
 
 const FALL_SPEED = 2600;
 
-/** The kettle and its stream. Its origin is the tip of the spout. */
+/** The kettle and its ribbon of tea. Its origin is the tip of the spout. */
 export class Kettle extends Phaser.GameObjects.Container {
   private readonly pot: Phaser.GameObjects.Image;
   private readonly stream: Phaser.GameObjects.Graphics;
-  /** Distance fallen by the front and the tail of the stream. */
+  /** Distance fallen by the front and the tail of the ribbon. */
   private head = 0;
   private tail = 0;
-  private streamX = 0;
   private golden = false;
 
-  constructor(
-    scene: Phaser.Scene,
-    private readonly drink: Drink,
-  ) {
+  constructor(scene: Phaser.Scene) {
     super(scene);
-    // The stream stays upright and in place while the kettle tilts or leaves.
+    // The ribbon stays upright while the kettle tilts.
     this.stream = scene.add.graphics();
-    this.pot = scene.add.image(0, 0, 'kettle').setOrigin(20 / 146, 128 / 142).setScale(0.92 / ART_SCALE);
+    this.pot = scene.add.image(0, 0, 'kettle').setOrigin(20 / 146, 128 / 142).setScale(0.86 / ART_SCALE);
     this.add(this.pot);
     scene.add.existing(this);
   }
@@ -37,24 +32,19 @@ export class Kettle extends Phaser.GameObjects.Container {
     this.setDepth(depth + 1);
   }
 
-  move(x: number, y: number, pouring: boolean, delta: number): void {
+  /** `lean` bends the ribbon the way the train moves. */
+  pour(pouring: boolean, surfaceY: number, lean: number, time: number, delta: number): void {
     const ease = 1 - Math.exp(-delta / 45);
-    this.pot.rotation += ((pouring ? -0.3 : 0) - this.pot.rotation) * ease;
-    this.setPosition(x, y);
-  }
-
-  /** Draws the falling tea down to `surfaceY`. */
-  pour(pouring: boolean, surfaceY: number, time: number, delta: number): void {
+    this.pot.rotation += ((pouring ? -0.32 : 0.06) - this.pot.rotation) * ease;
     const fall = (delta / 1000) * FALL_SPEED;
     const length = Math.max(0, surfaceY - this.y);
     if (pouring) {
       if (this.tail > 0) this.head = 0;
       this.tail = 0;
-      this.streamX = this.x;
       this.head = Math.min(length, this.head + fall);
     } else if (this.head > 0) {
       this.tail += fall;
-      this.head = Math.min(length, this.head + fall);
+      this.head = Math.min(Math.max(length, this.tail), this.head + fall);
       if (this.tail >= this.head) this.head = this.tail = 0;
     }
     const g = this.stream.clear();
@@ -64,13 +54,13 @@ export class Kettle extends Phaser.GameObjects.Container {
     for (let i = 0; i <= 10; i++) {
       const down = this.tail + ((this.head - this.tail) * i) / 10;
       const share = down / Math.max(1, length);
-      const sway = Math.sin(down / 26 - time / 45) * 1.8 * share;
-      const half = 9 - share * 3 + Math.sin(down / 15 - time / 30);
-      left.push(new Phaser.Math.Vector2(this.streamX + sway - half, this.y + down));
-      right.push(new Phaser.Math.Vector2(this.streamX + sway + half, this.y + down));
+      const sway = Math.sin(down / 26 - time / 45) * 1.8 * share + lean * share * share;
+      const wide = 8.5 - share * 3 + Math.sin(down / 15 - time / 30);
+      left.push(new Phaser.Math.Vector2(this.x + sway - wide, this.y + down));
+      right.push(new Phaser.Math.Vector2(this.x + sway + wide, this.y + down));
     }
     const shifted = (by: number) => left.map((p) => new Phaser.Math.Vector2(p.x + by, p.y));
-    g.fillStyle(this.golden ? colours.goldTea : this.drink.colour).fillPoints([...left, ...right.reverse()], true);
-    g.fillStyle(this.golden ? colours.goldTeaLight : this.drink.light).fillPoints([...shifted(3), ...shifted(7).reverse()], true);
+    g.fillStyle(this.golden ? colours.goldTea : 0xb8692e).fillPoints([...left, ...right.reverse()], true);
+    g.fillStyle(this.golden ? colours.goldTeaLight : 0xd99a5a).fillPoints([...shifted(3), ...shifted(7).reverse()], true);
   }
 }

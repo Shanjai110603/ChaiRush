@@ -1,5 +1,7 @@
 # Chai Rush: build plan
 
+> **The game was rebuilt on 25 December 2026.** `docs/REBUILD.md` now holds the design: play, story, glasses and days. Sections 1 and 4 below describe the first game. Technology, assets, release, measuring and Android still apply.
+
 A one-thumb tea stall game. Hold to pour, let go at the line, serve everyone before the train leaves.
 
 **Order of release:** web first, at `https://www.springwebsolutions.in/games/chai-rush/`. Android follows only if the web numbers pass the gate in Phase 7.

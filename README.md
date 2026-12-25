@@ -1,8 +1,8 @@
 # Chai Rush
 
-A one-thumb tea stall game. Hold to pour, let go at the line, and serve everyone before the train leaves. Six stations, five upgrades and a lost recipe book, in English, Tamil and Hindi.
+The train no longer stops at your village. **Hold** and it slows while you pour. **Let go** and it rolls on. In the evening the glasses come home, with something inside. One glass left years ago, and has not come back.
 
-`PLAN.md` has the design and phases. `docs/RELEASE.md` explains how to put it on the website.
+A one-thumb game in English, Tamil and Hindi. `docs/REBUILD.md` has the design, and `docs/RELEASE.md` explains how to put it on the website.
 
 Needs Node 22.12 or later.
 
@@ -12,7 +12,7 @@ Needs Node 22.12 or later.
 | `npm run lint` | ESLint and TypeScript checks |
 | `npm test` | Unit tests for the rules in `src/core/` |
 | `npm run e2e` | Plays the built game in a browser, phone and desktop size |
-| `npm run simulate` | Shows how simulated players of three skill levels do over 60 trains |
+| `npm run simulate` | Plays the whole story as a beginner, a regular player and an expert |
 | `npm run art` | Redraws every picture from `assets-src/art/`, then the icons and share image |
 | `npm run build` | Production build in `dist/`, fails if over 3 MB |
 
@@ -20,9 +20,10 @@ Pour, train and Rush numbers are in `src/config/balance.ts`; how they rise by tr
 
 | To change | Look in |
 |---|---|
-| Pour, trains, Rush, monkey | `src/config/balance.ts` |
-| How the game gets harder | `src/config/difficulty.ts` |
-| Passengers, stations, upgrades, story | the file of that name in `src/config/` |
-| Tunes | `src/config/music.ts` |
+| Brakes, catching, pouring, the tray | `src/config/ride.ts` |
+| How each glass pours | `src/config/glasses.ts` |
+| Days, seasons, story, what comes home | `src/config/journey.ts` |
+| People and their lives | `src/config/people.ts` |
+| Tunes the trains carry | `src/config/music.ts` |
 | Any text | `src/i18n/` |
 | Pictures | `assets-src/art/`, then `npm run art` |

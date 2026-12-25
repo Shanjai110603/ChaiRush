@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { colours } from '../config/look';
+import { bake } from '../entities/bake';
 
 /** Calls `layOut` now and whenever the game area changes size, until the scene ends. */
 export function onResize(scene: Phaser.Scene, layOut: (width: number, height: number) => void): void {
@@ -32,4 +33,20 @@ export function panel(scene: Phaser.Scene, width: number, height: number): Phase
   g.fillStyle(colours.panelShade).fillRoundedRect(-width / 2, -height / 2, width, height + 6, 36);
   g.fillStyle(colours.panel).fillRoundedRect(-width / 2, -height / 2, width, height, 36);
   return g;
+}
+
+/** The inside of the stall at night: planks and lamplight. */
+export function wall(scene: Phaser.Scene, image: Phaser.GameObjects.Image, width: number, height: number): void {
+  bake(image, `wall-${scene.scene.key}`, width, height, (g) => {
+    g.fillStyle(0x6a4038).fillRect(0, 0, width, height);
+    g.fillStyle(colours.ink, 0.22);
+    for (let x = (width / 2) % 120; x < width; x += 120) g.fillRect(x - 2, 0, 5, height);
+    for (const [size, alpha] of [
+      [1.25, 0.06],
+      [0.95, 0.08],
+      [0.65, 0.1],
+    ] as const) {
+      g.fillStyle(0xffc46a, alpha).fillEllipse(width / 2, height * 0.42, Math.max(width, 900) * size, height * size);
+    }
+  });
 }
