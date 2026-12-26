@@ -133,13 +133,20 @@ It is a comedy. It is about death the way a good wedding is about crying.
 | The truth destroys him | He already knew |
 | The officer is the villain | He clears the road |
 
-**Searched for and not found:** a game, film or folk tale in which a band keeps a dead groom walking. Near neighbours, to keep clear of:
+**How new is it?** The whole story was not found in any game, film or folk tale. Several of its parts exist elsewhere, checked on 26 December 2026:
 
-| Work | Shared | Different |
+| Work | Shared | Different, and what to avoid |
 |---|---|---|
-| *Corpse Bride* | A wedding and the dead | There the living groom marries the dead by mistake. Avoid its thin, blue, gothic look |
+| [*Weekend at Bernie's II*](https://en.wikipedia.org/wiki/Weekend_at_Bernie%27s_II), film, 1993 | **The rule itself.** A dead man moves only while music plays | There he is a body and a joke. Ilango is a person who thinks and minds. Never play him as a puppet |
+| [*Spiritfarer*](https://en.wikipedia.org/wiki/Spiritfarer), game | Helping the dead finish and saying goodbye | A calm boat and caring for them. Ours is one loud night. Closest in feeling |
+| [*Unburied*](https://indiebunny.com/news/the-dead-king-keeps-marching-join-the-watch-in-unburied-a-brutal-co-op-roguelite-where-night-wins-if-you-lose), game | A dead king carried home by night, waking graves on the way | A dark battle game. No music, no comedy |
+| [*Patapon*](https://en.wikipedia.org/wiki/Patapon), game | A drum moves a marching crowd | An army under orders. Matters most when we design the play |
+| [*Phillauri*](https://en.wikipedia.org/wiki/Phillauri_(film)), film, 2017 | An Indian wedding, a friendly ghost, love cut short long ago | There the ghost is the bride. Indian players will think of it |
+| *Corpse Bride* | A wedding and the dead | Avoid its thin, blue, gothic look |
 | *Coco* | Music and family across death | No land of the dead here. They dance in our streets |
-| Tamil and west coast ghost weddings | [A real custom](https://huckmag.com/article/indias-ghost-weddings-where-dead-children-are-married-off) in some places | We do not show or joke about the rite itself |
+| Ghost weddings | [A real custom](https://huckmag.com/article/indias-ghost-weddings-where-dead-children-are-married-off) in some places | We do not show or joke about the rite itself |
+
+*Corpse Bride* and *Coco* are described from general knowledge, not from this search.
 
 [Brass bands lead real wedding processions](https://en.wikipedia.org/wiki/Baraat), and [real bands have been stopped after ten at night](https://indiaenvironmentportal.org.in/news-clippings/admn-wakes-up-to-band-baaja-baaraat-after-10pm). Band players are often badly paid and looked down on. The story should be on their side.
 
